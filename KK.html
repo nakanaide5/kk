@@ -1,0 +1,1247 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bounty Lab PKO</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Rubik:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: poker-client shell — sticky tab bar, table first, study panels below; one deliberate dark look */
+:root{
+  --bg:#121417; --panel:#1b1e23; --panel2:#23272e; --line:#30353d;
+  --fg:#e9ecef; --mute:#8e96a1;
+  --accent:#e5413a; --accent2:#ff6a5c;
+  --gold:#f3b53f; --call:#2fa679; --info:#4b8fe0;
+  --felt:#1f3a35; --felt2:#16292a; --rail:#2a2e35;
+  --display:"Roboto Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--body);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.brand i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px #e5413a33}
+.brand small{font-family:var(--body);font-size:12px;font-weight:500;color:var(--mute);letter-spacing:.02em;text-transform:none}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{font:600 13px var(--body);color:var(--mute);background:none;border:0;padding:7px 12px;border-radius:6px;cursor:pointer}
+nav button[aria-selected="true"]{color:var(--fg);background:var(--panel2);box-shadow:inset 0 -2px 0 var(--accent)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h2{font-size:24px;font-weight:700;letter-spacing:.01em}
+h3{font-size:17px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--gold)}
+.eyebrow{font:600 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+section.tab{padding-top:20px;display:grid;gap:16px}
+.note{font-size:13px;color:var(--mute);border-left:2px solid var(--line);padding-left:10px}
+
+/* table */
+.spotline{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:600 12px var(--body);padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);cursor:pointer}
+.chip[aria-pressed="true"]{color:var(--fg);border-color:var(--accent);background:#e5413a1f}
+.stats{font:500 13px var(--mono);color:var(--mute);display:flex;gap:14px;font-variant-numeric:tabular-nums}
+.stats b{color:var(--fg)}
+.tablebox{position:relative;width:100%;aspect-ratio:16/9.4;max-width:100%}
+.felt{position:absolute;inset:9% 8%;border-radius:999px;background:radial-gradient(ellipse at 50% 40%,var(--felt) 0%,var(--felt2) 75%);border:10px solid var(--rail);box-shadow:0 0 0 2px #000 inset,0 18px 40px #0008}
+.felt::after{content:"BOUNTY LAB · " attr(data-stage) " · PKO";text-transform:uppercase;position:absolute;left:50%;top:76%;transform:translateX(-50%);font:800 clamp(10px,1.6vw,14px) var(--display);letter-spacing:.3em;color:#ffffff14;white-space:nowrap}
+.pot{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);text-align:center}
+.pot .lbl{font:600 11px var(--body);letter-spacing:.1em;color:#ffffff99;text-transform:uppercase}
+.pot .v{font:700 clamp(15px,2.4vw,22px) var(--mono);color:var(--fg);font-variant-numeric:tabular-nums}
+.seat{position:absolute;transform:translate(-50%,-50%);width:clamp(70px,15%,128px);text-align:center;transition:opacity .2s}
+.seat.folded{opacity:.38}
+.bounty{display:inline-block;font:700 clamp(10px,1.4vw,12px) var(--mono);color:#1a1205;background:var(--gold);padding:1px 7px;border-radius:4px;margin-bottom:-3px;position:relative;z-index:2;font-variant-numeric:tabular-nums}
+.plate{background:linear-gradient(#2b3038,#1d2127);border:1px solid #3a404a;border-radius:10px;padding:5px 4px 4px;box-shadow:0 4px 12px #0007}
+.seat.hero .plate{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 6px 18px #e5413a33}
+.seat.act .plate{border-color:var(--gold)}
+.pname{font:600 clamp(10px,1.4vw,12px) var(--body);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pstack{font:700 clamp(12px,1.8vw,15px) var(--mono);font-variant-numeric:tabular-nums}
+.pos{font:800 clamp(9px,1.2vw,11px) var(--display);letter-spacing:.06em;color:var(--fg);background:#ffffff14;border-radius:3px;padding:0 5px;display:inline-block;margin-top:2px}
+.dealer{position:absolute;width:clamp(16px,2.4vw,22px);aspect-ratio:1;border-radius:50%;background:#f2f2f2;color:#111;font:800 clamp(9px,1.3vw,12px) var(--display);display:grid;place-items:center;transform:translate(-50%,-50%);box-shadow:0 2px 4px #0009}
+.bet{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;font:700 clamp(10px,1.4vw,12px) var(--mono);color:var(--fg);white-space:nowrap}
+.bet::before{content:"";width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,var(--accent) 26% 100%);box-shadow:0 0 0 2px #0006}
+.bet.ante::before{background:radial-gradient(circle,#fff 0 25%,var(--info) 26% 100%)}
+.hole{display:flex;gap:4px;justify-content:center;margin-bottom:-6px;position:relative;z-index:1}
+.card{width:clamp(34px,5.2vw,52px);aspect-ratio:5/7;border-radius:6px;background:#f7f7f4;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:3px 0 0 5px;font:800 clamp(17px,2.8vw,26px)/1 var(--display);box-shadow:0 3px 8px #0009;animation:deal .25s ease-out both}
+.card span{font-size:.8em;margin-top:1px}
+.card:nth-child(2){animation-delay:.07s}
+.s{color:#22252a}.h{color:#d7322b}.d{color:#2e6fd0}.c{color:#2a8f4c}
+.back{width:clamp(18px,2.6vw,24px);aspect-ratio:5/7;border-radius:3px;background:repeating-linear-gradient(45deg,#7d2320 0 3px,#a33029 3px 6px);border:1px solid #ffffff55;display:inline-block}
+@keyframes deal{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+
+.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btn{font:700 16px var(--display);letter-spacing:.04em;text-transform:uppercase;border:0;border-radius:8px;padding:12px 22px;min-width:110px;cursor:pointer;color:#fff;box-shadow:0 3px 0 #0007}
+.btn small{display:block;font:500 11px var(--mono);opacity:.8;text-transform:none;letter-spacing:0}
+.btn.fold{background:#4a505a}.btn.call{background:var(--call)}.btn.raise{background:var(--accent)}
+.btn.next{background:var(--gold);color:#1a1205}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0007}
+.btn[disabled]{opacity:.35;cursor:default}
+.kbd{font:500 11px var(--mono);color:var(--mute)}
+.playgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:860px){.playgrid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.feedback{display:grid;gap:10px}
+.verdict{font:800 22px var(--display);letter-spacing:.03em;text-transform:uppercase}
+.verdict.ok{color:var(--call)}.verdict.bad{color:var(--accent2)}
+.fb-text{font-size:14px;color:var(--fg)}
+.tip{font-size:13px;color:var(--mute);background:var(--panel2);border-radius:8px;padding:8px 10px}
+.tip b{color:var(--gold)}
+
+/* range grid */
+.grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;font-family:var(--mono);width:100%}
+.grid div{aspect-ratio:1;display:grid;place-items:center;font-size:clamp(7px,1.05vw,11px);font-weight:700;border-radius:2px;background:#2a2f37;color:#7d8590;user-select:none}
+.grid.small div{font-size:clamp(6px,.8vw,8px)}
+.grid .r{background:var(--accent);color:#fff}
+.grid .c{background:var(--call);color:#fff}
+.grid .hl{outline:2px solid var(--gold);outline-offset:-1px;position:relative;z-index:1;box-shadow:0 0 0 3px #f3b53f55}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--sw)}
+.rangewrap{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.rangewrap{grid-template-columns:minmax(0,1fr)}}
+.spotlist{display:grid;gap:6px}
+.spotlist button{text-align:left;font:500 14px var(--body);background:var(--panel);border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.spotlist button[aria-pressed="true"]{border-color:var(--accent);background:#e5413a17}
+.spotlist .pct{font:700 13px var(--mono);color:var(--mute);font-variant-numeric:tabular-nums}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.calc{grid-template-columns:minmax(0,1fr)}}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:grid;gap:4px}
+.field label{font-size:12px;color:var(--mute)}
+.field input{font:600 16px var(--mono);background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;font-variant-numeric:tabular-nums}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;grid-column:1/-1}
+.result{display:grid;gap:14px}
+.meter{display:grid;gap:4px}
+.meter .top{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.meter .top b{font:700 20px var(--mono);color:var(--fg);font-variant-numeric:tabular-nums}
+.track{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden}
+.fill{height:100%;border-radius:5px;transition:width .25s}
+.bigline{font:700 15px var(--body)}
+.bigline em{font-style:normal;font-family:var(--mono);color:var(--gold)}
+
+/* theory */
+.theory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.theory{grid-template-columns:minmax(0,1fr)}}
+.theory .panel{display:grid;gap:8px;align-content:start}
+.theory p,.theory li{font-size:14px;color:#cfd4da;max-width:65ch}
+.theory ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{font:600 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.stagesel{display:flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px}
+.stagesel button{font:700 13px var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--mute);background:none;border:0;border-radius:6px;padding:5px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.stagesel button small{font:500 10px var(--mono);letter-spacing:0;text-transform:none;opacity:.8}
+.stagesel button[aria-pressed="true"]{background:var(--accent);color:#fff}
+@media (max-width:560px){.bar{gap:10px}.stagesel{width:100%}.stagesel button{flex:1}}
+.card.empty{background:#ffffff10;border:1px dashed #ffffff55;color:#ffffff55;align-items:center;justify-content:center;padding:0;animation:none}
+.picker{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+.pk{font:800 clamp(10px,1.3vw,13px)/1 var(--display);background:#f7f7f4;border:0;border-radius:4px;padding:6px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;transition:transform .1s}
+.pk[aria-pressed="true"]{outline:2px solid var(--gold);outline-offset:1px;transform:translateY(-2px);background:#fff3d6}
+.sform{display:grid;gap:14px;align-content:start;min-width:0}
+.frow{display:grid;gap:6px}
+.field select{font:600 15px var(--body);background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+.field input:disabled,.field select:disabled,.chip:disabled{opacity:.4}
+.ptable td{padding:3px 6px}
+.ptable input{font:600 14px var(--mono);background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:5px 7px;width:100%;min-width:0;font-variant-numeric:tabular-nums}
+.ptable tr.me td:first-child{color:var(--accent2);font-weight:700}
+.ptable tr.vl td:first-child{color:var(--gold);font-weight:700}
+.sresult{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:18px;align-items:start}
+@media (max-width:760px){.sresult{grid-template-columns:minmax(0,1fr)}}
+.reco{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.reco .act{font:800 24px var(--display);text-transform:uppercase;letter-spacing:.03em;padding:2px 12px;border-radius:6px;color:#fff}
+.act.r{background:var(--accent)}.act.c{background:var(--call)}.act.f{background:#4a505a}.act.n{background:var(--panel2);color:var(--mute)}
+#sTable .seat{cursor:pointer}
+.pname.tag{color:var(--gold);font-weight:700}
+.atable select{font:600 13px var(--body);background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:5px 6px;width:100%;min-width:110px}
+.atable input[type=number]{min-width:64px}
+.atable input:disabled{opacity:.45}
+.atable tr.fd td{opacity:.45}
+.atable td{vertical-align:top}
+.me-act{font-size:13px;color:var(--accent2);font-weight:600;white-space:nowrap}
+.mute{color:var(--mute);font-size:13px}
+.board{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);display:flex;gap:4px;z-index:1}
+.board .card{width:clamp(26px,4.2vw,44px)}
+.pk.onboard{outline:2px solid var(--info);outline-offset:1px;background:#dbe8fb}
+.pk.locked{opacity:.3}
+.postbox{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.facts{display:grid;gap:6px;font-size:14px}
+.facts div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px}
+.facts span{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+@media (max-width:480px){.facts div{grid-template-columns:minmax(0,1fr);gap:0}}
+</style>
+
+<header>
+  <div class="bar">
+    <div class="brand"><i></i>Bounty Lab <small id="brandSub">8-max PKO</small></div>
+    <div class="stagesel" role="radiogroup" aria-label="Стадия турнира" id="stageSel">
+      <button data-stage="early" aria-pressed="true">Ранняя<small>100bb</small></button>
+      <button data-stage="mid" aria-pressed="false">Средняя<small>35bb</small></button>
+      <button data-stage="late" aria-pressed="false">Поздняя<small>12bb</small></button>
+    </div>
+    <nav role="tablist">
+      <button role="tab" id="t-play" data-tab="play" aria-selected="true">Стол</button>
+      <button role="tab" id="t-setup" data-tab="setup" aria-selected="false">Разбор раздачи</button>
+      <button role="tab" id="t-ranges" data-tab="ranges" aria-selected="false">Диапазоны</button>
+      <button role="tab" id="t-calc" data-tab="calc" aria-selected="false">Калькулятор баунти</button>
+      <button role="tab" id="t-theory" data-tab="theory" aria-selected="false">Теория</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- PLAY -->
+<section class="tab" id="play">
+  <div class="spotline">
+    <div class="chips" id="modeChips"></div>
+    <div class="stats"><span>Верно <b id="stOk">0</b>/<b id="stAll">0</b></span><span>Точность <b id="stPct">—</b></span><span>Серия <b id="stStreak">0</b></span></div>
+  </div>
+  <div class="playgrid">
+    <div style="display:grid;gap:12px;min-width:0">
+      <div class="tablebox" id="table"><div class="felt"></div><div class="pot"><div class="lbl">Банк</div><div class="v" id="potV">0 bb</div></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div id="spotDesc" class="bigline"></div>
+        <div class="actions" id="actions"></div>
+      </div>
+      <div class="kbd">Клавиши: F — фолд, C — колл, R — рейз / олл-ин, Пробел — следующая раздача</div>
+    </div>
+    <aside class="panel feedback" id="fb"></aside>
+  </div>
+  <p class="note">Тренажёр для занятий между сессиями. Не держите его открытым во время игры: правила румов запрещают любые подсказки по ходу раздачи, включая таблицы.</p>
+</section>
+
+<!-- SETUP -->
+<section class="tab" id="setup" hidden>
+  <div><div class="eyebrow">Свой спот: позиции, карты, стеки, головы, действия всех игроков</div><h2>Разбор раздачи</h2></div>
+  <div class="playgrid">
+    <div style="display:grid;gap:12px;min-width:0">
+      <div class="tablebox" id="sTable"><div class="felt" data-stage="разбор"></div><div class="pot"><div class="lbl">Банк</div><div class="v" id="sPot">0 bb</div></div></div>
+      <div class="bigline" id="sDesc"></div>
+      <div class="panel" style="display:grid;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="eyebrow" id="sPickLbl">Ваши карты · нажмите две</div>
+          <div class="chips" id="sTarget"><button class="chip" data-t="hand">Мои карты</button><button class="chip" data-t="board">Борд</button></div>
+        </div>
+        <div class="picker" id="picker"></div>
+      </div>
+    </div>
+    <aside class="panel sform">
+      <div class="frow"><div class="eyebrow">Ваша позиция</div><div class="chips" id="sHero"></div></div>
+      <div class="frow"><div class="eyebrow">Улица</div><div class="chips" id="sStreet">
+        <button class="chip" data-st="pre">Префлоп</button><button class="chip" data-st="flop">Флоп</button>
+        <button class="chip" data-st="turn">Тёрн</button><button class="chip" data-st="river">Ривер</button></div></div>
+      <div class="frow"><div class="eyebrow">Быстрый сценарий</div><div class="chips" id="sPreset"></div></div>
+      <div class="fields">
+        <div class="field" id="sPotStartF"><label for="sPotStart">Банк к началу улицы, bb</label><input id="sPotStart" type="number" step="0.5" min="0" value="6"></div>
+        <div class="field"><label for="sStart">Стартовый стек в текущих bb</label><input id="sStart" type="number" step="1" min="1" value="10"></div>
+        <div class="field"><label for="sBuy">Бай-ин, $</label><input id="sBuy" type="number" step="0.01" min="0.01" value="10"></div>
+        <label class="check" id="sHitF"><input type="checkbox" id="sHit" checked> Ставящие и коллирующие на постфлопе держат только попавшие руки (пара+ или сильное дро)</label>
+      </div>
+      <div class="chips"><button class="chip" id="sEven">Всем по 30bb и $10</button><button class="chip" id="sRandom">Случайные стеки</button></div>
+    </aside>
+  </div>
+  <div class="panel" style="display:grid;gap:10px">
+    <div class="eyebrow" id="sActLbl">Игроки и действия на улице</div>
+    <div class="tbl"><table class="ptable atable"><thead><tr><th>Поз.</th><th>Стек, bb</th><th>Голова, $</th><th>Действие</th><th>Сумма, bb</th><th>Диапазон</th></tr></thead><tbody id="sPlayers"></tbody></table></div>
+    <div class="note">«Сумма» — сколько игрок всего поставил на этой улице (для рейза — до скольких). Колл и олл-ин считаются сами. Нажмите на игрока на столе, чтобы перейти к его строке.</div>
+  </div>
+  <div class="panel sresult" id="sResult"></div>
+  <p class="note">Разбирайте раздачи после сессии. Во время игры такие подсказки запрещены правилами румов.</p>
+</section>
+
+<!-- RANGES -->
+<section class="tab" id="ranges" hidden>
+  <div><div class="eyebrow" id="rangesEyebrow"></div><h2 id="rangesTitle"></h2></div>
+  <div class="rangewrap">
+    <div style="display:grid;gap:10px;min-width:0">
+      <div class="grid" id="bigGrid"></div>
+      <div class="legend" id="bigLegend"></div>
+    </div>
+    <div style="display:grid;gap:12px;min-width:0">
+      <div class="spotlist" id="spotList"></div>
+      <p class="note">Диапазоны упрощённые и ориентировочные: собраны под типичный пул и округлены до запоминаемых границ. Солверные стратегии миксуют многие пограничные руки, а на баббле и финалке реальные решения сильно зависят от выплат и стеков за столом.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CALC -->
+<section class="tab" id="calc" hidden>
+  <div><div class="eyebrow">Колл олл-ина с учётом награды</div><h2>Калькулятор баунти</h2></div>
+  <div class="chips" id="calcPresets">
+    <button class="chip" data-p="early" aria-pressed="false">Пример: ранняя, пуш 25bb</button>
+    <button class="chip" data-p="mid" aria-pressed="false">Пример: средняя, пуш 20bb</button>
+    <button class="chip" data-p="late" aria-pressed="false">Пример: поздняя, пуш 12bb</button>
+  </div>
+  <div class="calc">
+    <div class="panel"><div class="fields">
+      <div class="field"><label for="cPot">Банк до вашего колла, bb</label><input id="cPot" type="number" step="0.1" value="27.5"></div>
+      <div class="field"><label for="cCall">Сколько доставить, bb</label><input id="cCall" type="number" step="0.1" value="24"></div>
+      <div class="field"><label for="cBounty">Баунти оппонента, $</label><input id="cBounty" type="number" step="0.01" value="5"></div>
+      <div class="field"><label for="cBuy">Бай-ин, $</label><input id="cBuy" type="number" step="0.01" value="10"></div>
+      <div class="field"><label for="cStart">Стартовый стек в текущих bb</label><input id="cStart" type="number" step="1" value="100"></div>
+      <div class="field"><label for="cShare">Доля баунти вам сразу, %</label><input id="cShare" type="number" step="5" value="50"></div>
+      <div class="field"><label for="cPrize">Доля бай-ина в призовом, %</label><input id="cPrize" type="number" step="5" value="50"></div>
+      <div class="field"><label for="cDisc">Дисконт баунти, %</label><input id="cDisc" type="number" step="5" value="0"></div>
+      <label class="check"><input type="checkbox" id="cCover" checked> Я покрываю оппонента (могу выбить)</label>
+    </div></div>
+    <div class="panel result">
+      <div class="meter"><div class="top"><span>Нужно эквити без баунти</span><b id="rPlain">—</b></div><div class="track"><div class="fill" id="fPlain" style="background:#5b6370"></div></div></div>
+      <div class="meter"><div class="top"><span>Нужно эквити с баунти</span><b id="rBounty">—</b></div><div class="track"><div class="fill" id="fBounty" style="background:var(--gold)"></div></div></div>
+      <div class="bigline" id="rLine"></div>
+      <div class="tip" id="rTip"></div>
+      <p class="note">«Стартовый стек в текущих bb» — сколько больших блайндов сейчас стоит стартовый стек турнира. Например, старт 10 000 фишек при блайндах 150/300 — это ~33bb, при 600/1200 — ~8bb. Чем выше блайнды, тем меньше голова в bb. Дисконт учитывает ICM: на баббле и финалке фишки стоят меньше линейного, обычно ставят 10–30%.</p>
+    </div>
+  </div>
+</section>
+
+<!-- THEORY -->
+<section class="tab" id="theory" hidden>
+  <div><div class="eyebrow">Конспект</div><h2 id="theoryTitle">Теория PKO</h2></div>
+  <div class="theory" id="theoryBody"></div>
+</section>
+</div>
+
+<template id="th-common">
+  <div class="panel"><h3>Постфлоп: эквити, ауты и голова</h3>
+    <p>Правило 4 и 2: на флопе умножьте ауты на 4, чтобы примерно получить шанс собрать руку к риверу, на тёрне — на 2. Девять аутов флеш-дро на флопе дают ~35%.</p>
+    <p>Против олл-ина сравнивайте эквити с ценой: ставка ÷ (банк + ставка + ваш колл + голова, если вы покрываете). Если это не олл-ин, голова не в банке, а эквити реализуется не полностью.</p>
+    <p>Покрывая короткий стек, чаще доводите банк до олл-ина ставками: каждая пройденная улица приближает вас к его голове.</p></div>
+  <div class="panel"><h3>Как устроен прогрессивный нокаут</h3>
+    <p>Бай-ин делится на две части: одна идёт в призовой фонд, другая становится вашей головой. Выбив игрока, вы сразу забираете часть его баунти деньгами, а остаток прибавляется к вашей голове. Чем дольше турнир, тем дороже головы выживших.</p>
+    <p>Выбить можно только того, кого покрываете по стеку. Если оппонент покрывает вас, баунти на кону нет, и это обычный спот без поправки.</p></div>
+  <div class="panel"><h3>Как переводить голову в bb</h3>
+    <p>Голова в bb = сумма, которую вы заберёте ÷ (бай-ин × доля призового) × стартовый стек в текущих bb.</p>
+    <p>На старте при 100bb и делении 50/50 половина стартовой головы стоит ~50bb. Блайнды растут быстрее голов, поэтому к поздней стадии даже крупная голова часто стоит 10–15bb. Но и стеки там 10–20bb, так что относительно банка голова весит больше всего именно в конце.</p></div>
+</template>
+
+<template id="th-early">
+  <div class="panel"><h3>Ранняя стадия: что меняет баунти</h3>
+    <p>К олл-ину на 100bb приходят редко, большинство раздач играются глубоко постфлоп. Поэтому баунти почти не меняет открытия и защиту, а сильнее всего влияет на коллы олл-инов коротких стеков.</p>
+    <ul>
+      <li>Открытия почти как в обычном MTT; с поздних позиций чуть шире, если за вами короткие стеки, которых вы покрываете.</li>
+      <li>Против опенпуша короткого стека коллируйте заметно шире.</li>
+      <li>Против игроков, которые покрывают вас, играйте плотнее: они коллируют вас шире ради вашей головы.</li>
+      <li>BB защищается шире обычного: банк с анте даёт хорошую цену.</li>
+    </ul></div>
+  <div class="panel"><h3>Постфлоп на 100bb</h3>
+    <ul>
+      <li>Если покрываете оппонента, реже фолдите на олл-ин: голова добавляется к банку.</li>
+      <li>Против короткого стека с головой чаще играйте на стек: вэлью-ставками доводите до олл-ина.</li>
+      <li>Без покрытия баунти не существует: не завышайте ценность дро против больших стеков.</li>
+    </ul></div>
+  <div class="panel"><h3>Сайзинги 100bb</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Ситуация</th><th>Размер</th></tr></thead>
+      <tbody>
+        <tr><td>Открытие с ранних и средних позиций</td><td class="n">2.0–2.2bb</td></tr>
+        <tr><td>Открытие с BTN</td><td class="n">2.0–2.3bb</td></tr>
+        <tr><td>Открытие с SB</td><td class="n">2.5–3bb</td></tr>
+        <tr><td>3-бет в позиции</td><td class="n">×3 от рейза</td></tr>
+        <tr><td>3-бет без позиции</td><td class="n">×3.8–4.2</td></tr>
+        <tr><td>Изолейт лимпера</td><td class="n">3bb + 1bb за лимпера</td></tr>
+      </tbody>
+    </table></div></div>
+</template>
+
+<template id="th-mid">
+  <div class="panel"><h3>Средняя стадия: 25–50bb</h3>
+    <p>Блайнды выросли, стартовый стек теперь стоит около 30bb, а у многих игроков уже по одной-две чужие головы. Олл-ины случаются часто, и баунти начинает реально двигать диапазоны.</p>
+    <ul>
+      <li>Открывайте 2–2.1bb: на таких стеках крупнее не нужно.</li>
+      <li>3-бет олл-ин из блайндов становится главным оружием против поздних открытий: фолд-эквити плюс шанс на голову, если покрываете.</li>
+      <li>Короткие стеки за вами с большими головами — повод открывать шире: их олл-ин вы коллируете с хорошей ценой.</li>
+      <li>Если вы короткий, а за вами покрывающий игрок, открывайте плотнее: он доставит вас шире.</li>
+    </ul></div>
+  <div class="panel"><h3>Коллы пушей</h3>
+    <ul>
+      <li>Покрывая пушера с крупной головой, коллируйте очень широко: часто хватает 30–35% эквити.</li>
+      <li>Чем больше голова пушера и меньше его стек, тем шире колл.</li>
+      <li>Если между вами и пушером ещё игроки, оставляйте коллы плотнее: можно попасть под оверколл.</li>
+      <li>Считайте споты в калькуляторе после сессии: так быстро нарабатывается чувство цены.</li>
+    </ul></div>
+  <div class="panel"><h3>Сайзинги 25–50bb</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Ситуация</th><th>Действие</th></tr></thead>
+      <tbody>
+        <tr><td>Открытие</td><td class="n">2.0–2.1bb</td></tr>
+        <tr><td>Открытие с SB</td><td class="n">2.5–3bb или лимп</td></tr>
+        <tr><td>3-бет при ≤35bb</td><td class="n">чаще олл-ин</td></tr>
+        <tr><td>3-бет при 40–50bb</td><td class="n">×3–3.5, на 4-бет олл-ин</td></tr>
+        <tr><td>Стек ≤20bb</td><td class="n">открытие-фолд или пуш</td></tr>
+      </tbody>
+    </table></div></div>
+</template>
+
+<template id="th-late">
+  <div class="panel"><h3>Баббл и финальный стол</h3>
+    <p>Здесь сталкиваются две силы. ICM давит: вылет стоит дорого, особенно перед призами и на финалке. Баунти тянет в обратную сторону: головы уже крупные, и игрок, который покрывает соперника, может коллировать шире, чем в обычном турнире.</p>
+    <ul>
+      <li>Большой стек, покрывающий всех, — главный выгодоприобретатель: давит на баббле и коллирует шире ради голов.</li>
+      <li>Средний стек под угрозой больших — самая зажатая позиция: и ICM, и чужие баунти против него.</li>
+      <li>Короткий стек с большой головой получает меньше фолдов: его чаще коллируют. Пушьте плотнее, чем в обычном турнире.</li>
+    </ul></div>
+  <div class="panel"><h3>Пуш/фолд 8–15bb</h3>
+    <ul>
+      <li>С 12bb и меньше открывайте олл-ином или фолдом, мин-рейз оставляйте для ловушек с сильными руками.</li>
+      <li>Если в блайндах покрывающий вас стек, сужайте пуши: ему выгодно колл за вашу голову.</li>
+      <li>Если в блайндах стек, который вы покрываете, пушьте шире: ему коллировать вас невыгодно, он рискует вылетом.</li>
+      <li>С SB против BB при равных стеках диапазон пуша остаётся очень широким.</li>
+    </ul></div>
+  <div class="panel"><h3>Коллы пушей на поздней стадии</h3>
+    <ul>
+      <li>Из BB, покрывая пушера, коллируйте очень широко: банк с анте плюс голова часто дают нужное эквити ниже 30%.</li>
+      <li>На баббле и финалке уменьшайте коллы на 10–30% от этого: ставьте дисконт в калькуляторе.</li>
+      <li>Если колл может оставить вас коротким перед большим скачком выплат, ICM важнее головы.</li>
+    </ul></div>
+</template>
+
+<script>
+(function(){
+const R="AKQJT98765432";
+const ix=r=>R.indexOf(r);
+const keyAt=(i,j)=>i===j?R[i]+R[j]:(i<j?R[i]+R[j]+"s":R[j]+R[i]+"o");
+function expand(tok){
+  tok=tok.trim(); const out=[]; if(!tok) return out;
+  let m;
+  if((m=tok.match(/^([AKQJT2-9])\1-([AKQJT2-9])\2$/))){let a=ix(m[1]),b=ix(m[2]);for(let k=Math.min(a,b);k<=Math.max(a,b);k++)out.push(R[k]+R[k]);return out}
+  if((m=tok.match(/^([AKQJT2-9])\1(\+)?$/))){const a=ix(m[1]);if(m[2])for(let k=0;k<=a;k++)out.push(R[k]+R[k]);else out.push(R[a]+R[a]);return out}
+  if((m=tok.match(/^([AKQJT2-9])([AKQJT2-9])([so])-([AKQJT2-9])([AKQJT2-9])\3$/))){const h=m[1];let a=ix(m[2]),b=ix(m[5]);for(let k=Math.min(a,b);k<=Math.max(a,b);k++)out.push(h+R[k]+m[3]);return out}
+  if((m=tok.match(/^([AKQJT2-9])([AKQJT2-9])([so])(\+)?$/))){const h=ix(m[1]),l=ix(m[2]);if(m[4])for(let k=l;k>h;k--)out.push(m[1]+R[k]+m[3]);else out.push(m[1]+m[2]+m[3]);return out}
+  console.warn("bad token",tok);return out;
+}
+const parse=s=>new Set((s||"").split(",").flatMap(expand));
+
+/* стадии */
+const STAGES={
+  early:{label:"Ранняя",sub:"ранняя стадия · 100bb",heroStack:100,stack:[55,145],bounties:[5,5,5,5,5,7.5,10.63],startBB:100,open:2.2,
+    types:{rfi:"Открытие",def:"Защита против рейза",post:"Постфлоп"}},
+  mid:{label:"Средняя",sub:"средняя стадия · 25–50bb",heroStack:35,stack:[14,80],bounties:[5,7.5,7.5,10,12.5,15,20],startBB:33,open:2.0,
+    types:{rfi:"Открытие",def:"Защита BB",callshove:"Колл пуша",post:"Постфлоп"}},
+  late:{label:"Поздняя",sub:"баббл и финалка · 8–15bb",heroStack:12,stack:[6,40],bounties:[7.5,10,15,15,20,25,35],startBB:8,open:2.0,
+    types:{push:"Пуш/фолд",callshove:"Колл пуша",post:"Постфлоп"}}
+};
+
+const SPOTS=[
+ /* ранняя 100bb */
+ {stage:"early",type:"rfi",hero:"UTG",name:"Открытие UTG",r:"22+,A2s+,K9s+,Q9s+,J9s+,T9s,98s,87s,ATo+,KJo+,QJo"},
+ {stage:"early",type:"rfi",hero:"UTG+1",name:"Открытие UTG+1",r:"22+,A2s+,K8s+,Q9s+,J9s+,T8s+,98s,87s,76s,ATo+,KTo+,QJo"},
+ {stage:"early",type:"rfi",hero:"LJ",name:"Открытие LJ",r:"22+,A2s+,K6s+,Q8s+,J8s+,T8s+,97s+,86s+,76s,65s,A9o+,KTo+,QTo+,JTo"},
+ {stage:"early",type:"rfi",hero:"HJ",name:"Открытие HJ",r:"22+,A2s+,K4s+,Q7s+,J7s+,T7s+,97s+,86s+,75s+,65s,54s,A8o+,A5o,K9o+,QTo+,JTo"},
+ {stage:"early",type:"rfi",hero:"CO",name:"Открытие CO",r:"22+,A2s+,K2s+,Q5s+,J6s+,T6s+,96s+,85s+,75s+,64s+,54s,A4o+,K9o+,Q9o+,J9o+,T9o"},
+ {stage:"early",type:"rfi",hero:"BTN",name:"Открытие BTN",r:"22+,A2s+,K2s+,Q2s+,J4s+,T5s+,95s+,84s+,74s+,63s+,53s+,43s,A2o+,K5o+,Q8o+,J8o+,T8o+,97o+,87o,76o"},
+ {stage:"early",type:"rfi",hero:"SB",name:"Открытие SB (рейз или фолд)",r:"22+,A2s+,K2s+,Q4s+,J6s+,T6s+,96s+,85s+,75s+,64s+,54s,A2o+,K8o+,Q9o+,J9o+,T9o"},
+ {stage:"early",type:"def",hero:"BB",vill:"BTN",name:"BB против открытия BTN",
+  r:"99+,ATs+,KJs+,QJs,A5s-A3s,AJo+,KQo,76s,65s",
+  c:"22-88,A2s-A9s,K2s+,Q2s+,J4s+,T5s+,95s+,84s+,74s+,63s+,53s+,43s,A2o-ATo,K5o+,Q8o+,J8o+,T8o+,97o+,87o,76o,65o"},
+ {stage:"early",type:"def",hero:"BB",vill:"CO",name:"BB против открытия CO",
+  r:"TT+,AJs+,KQs,A5s-A4s,AQo+",
+  c:"22-99,A2s-ATs,K5s+,Q7s+,J7s+,T7s+,96s+,86s+,75s+,64s+,54s,A8o-AJo,KTo+,QTo+,JTo,T9o"},
+ {stage:"early",type:"def",hero:"BB",vill:"UTG",name:"BB против открытия UTG",
+  r:"QQ+,AKs,AKo,A5s",
+  c:"22-JJ,A2s-AQs,KTs+,QTs+,J9s+,T8s+,98s,87s,76s,65s,AJo-AQo,KQo"},
+ {stage:"early",type:"def",hero:"SB",vill:"BTN",noCall:true,name:"SB против открытия BTN (3-бет или фолд)",
+  r:"88+,A9s+,KTs+,QTs+,JTs,A5s-A2s,ATo+,KJo+,76s,65s"},
+
+ /* средняя 35bb */
+ {stage:"mid",type:"rfi",hero:"UTG",name:"Открытие UTG, 35bb",r:"33+,A2s+,K9s+,Q9s+,J9s+,T9s,ATo+,KJo+"},
+ {stage:"mid",type:"rfi",hero:"HJ",name:"Открытие HJ, 35bb",r:"22+,A2s+,K6s+,Q8s+,J8s+,T8s+,98s,87s,A9o+,KTo+,QTo+,JTo"},
+ {stage:"mid",type:"rfi",hero:"CO",name:"Открытие CO, 35bb",r:"22+,A2s+,K3s+,Q6s+,J7s+,T7s+,97s+,86s+,76s,65s,A5o+,K9o+,Q9o+,J9o+,T9o"},
+ {stage:"mid",type:"rfi",hero:"BTN",name:"Открытие BTN, 35bb",r:"22+,A2s+,K2s+,Q3s+,J5s+,T6s+,96s+,85s+,75s+,64s+,54s,A2o+,K7o+,Q8o+,J8o+,T8o+,98o"},
+ {stage:"mid",type:"rfi",hero:"SB",name:"Открытие SB, 35bb (рейз или фолд)",r:"22+,A2s+,K2s+,Q5s+,J7s+,T7s+,97s+,86s+,76s,A2o+,K8o+,Q9o+,J9o+,T9o"},
+ {stage:"mid",type:"def",hero:"BB",vill:"BTN",jam:true,name:"BB против открытия BTN, 35bb",
+  r:"55+,A8s+,A5s-A4s,KJs+,ATo+,KQo",
+  c:"22-44,A2s-A7s,K2s+,Q4s+,J6s+,T6s+,96s+,85s+,75s+,64s+,54s,A2o-A9o,K7o+,Q9o+,J9o+,T9o,98o"},
+ {stage:"mid",type:"def",hero:"BB",vill:"CO",jam:true,name:"BB против открытия CO, 35bb",
+  r:"77+,ATs+,KQs,AJo+,A5s",
+  c:"22-66,A2s-A9s,K6s+,Q8s+,J8s+,T8s+,97s+,86s+,76s,65s,A9o-ATo,KTo+,QTo+,JTo"},
+ {stage:"mid",type:"callshove",hero:"BB",vill:"BTN",shove:20,name:"BB: колл пуша BTN 20bb",
+  c:"22+,A2s+,A2o+,K5s+,K9o+,Q9s+,QTo+,J9s+,JTo,T9s"},
+ {stage:"mid",type:"callshove",hero:"SB",vill:"BTN",shove:20,name:"SB: колл пуша BTN 20bb",
+  c:"33+,A2s+,A5o+,K9s+,KJo+,QTs+,JTs"},
+ {stage:"mid",type:"callshove",hero:"BB",vill:"CO",shove:15,name:"BB: колл пуша CO 15bb",
+  c:"22+,A2s+,A3o+,K7s+,KTo+,Q9s+,QJo,J9s+,T9s"},
+
+ /* поздняя 12bb */
+ {stage:"late",type:"push",hero:"UTG",name:"Пуш UTG, 12bb",r:"33+,A7s+,A5s,ATo+,KTs+,KQo,QJs"},
+ {stage:"late",type:"push",hero:"HJ",name:"Пуш HJ, 12bb",r:"22+,A3s+,A8o+,K9s+,KJo+,QTs+,JTs,T9s"},
+ {stage:"late",type:"push",hero:"CO",name:"Пуш CO, 12bb",r:"22+,A2s+,A5o+,K7s+,KTo+,Q9s+,QJo,J9s+,T9s,98s"},
+ {stage:"late",type:"push",hero:"BTN",name:"Пуш BTN, 12bb",r:"22+,A2s+,A2o+,K4s+,K9o+,Q8s+,QTo+,J8s+,JTo,T8s+,97s+,87s,76s"},
+ {stage:"late",type:"push",hero:"SB",name:"Пуш SB против BB, 12bb",r:"22+,A2s+,A2o+,K2s+,K5o+,Q5s+,Q9o+,J7s+,J9o+,T7s+,T9o,96s+,86s+,75s+,65s,54s"},
+ {stage:"late",type:"callshove",hero:"BB",vill:"SB",shove:12,name:"BB: колл пуша SB 12bb",
+  c:"22+,A2s+,A2o+,K2s+,K2o+,Q2s+,Q5o+,J4s+,J7o+,T6s+,T8o+,96s+,98o,85s+,87o,75s+,64s+,54s"},
+ {stage:"late",type:"callshove",hero:"BB",vill:"BTN",shove:12,name:"BB: колл пуша BTN 12bb",
+  c:"22+,A2s+,A2o+,K2s+,K7o+,Q6s+,Q9o+,J8s+,J9o+,T8s+,T9o,98s"},
+ {stage:"late",type:"callshove",hero:"BB",vill:"CO",shove:12,name:"BB: колл пуша CO 12bb",
+  c:"22+,A2s+,A3o+,K6s+,KTo+,Q9s+,QJo,J9s+,T9s"}
+];
+const combos=k=>k.length===2?6:(k[2]==="s"?4:12);
+SPOTS.forEach((s,n)=>{
+  s.id=s.stage+"_"+n;
+  s.rs=parse(s.r); s.cs=parse(s.c); s.rs.forEach(k=>s.cs.delete(k));
+  s.act=k=>s.rs.has(k)?"r":(s.cs.has(k)?"c":"f");
+  let t=0,rr=0;for(let i=0;i<13;i++)for(let j=0;j<13;j++){const k=keyAt(i,j),a=s.act(k);if(a!=="f")t+=combos(k);if(a==="r")rr+=combos(k)}
+  s.pct=t/1326*100;s.rpct=rr/1326*100;
+  s.border=[];
+  for(let i=0;i<13;i++)for(let j=0;j<13;j++){const a=s.act(keyAt(i,j));
+    const nb=[[i-1,j],[i+1,j],[i,j-1],[i,j+1]].filter(([x,y])=>x>=0&&y>=0&&x<13&&y<13);
+    if(nb.some(([x,y])=>s.act(keyAt(x,y))!==a))s.border.push(keyAt(i,j));}
+});
+
+const LBL={
+  rfi:{r:"Рейз",f:"Фолд"},
+  def:{r:"3-бет",c:"Колл",f:"Фолд"},
+  defjam:{r:"Олл-ин",c:"Колл",f:"Фолд"},
+  push:{r:"Олл-ин",f:"Фолд"},
+  callshove:{c:"Колл",f:"Фолд"}
+};
+const lblOf=s=>s.type==="def"&&s.jam?LBL.defjam:LBL[s.type];
+
+function drawGrid(el,spot,hl){
+  el.innerHTML="";
+  for(let i=0;i<13;i++)for(let j=0;j<13;j++){const k=keyAt(i,j);const d=document.createElement("div");
+    d.textContent=k;const a=spot.act(k);if(a!=="f")d.className=a;if(k===hl)d.classList.add("hl");el.appendChild(d);}
+}
+function legend(spot){
+  const L=lblOf(spot);let h="";
+  if(L.r)h+=`<span style="--sw:var(--accent)">${L.r}</span>`;
+  if(L.c&&!spot.noCall)h+=`<span style="--sw:var(--call)">${L.c}</span>`;
+  return h+`<span style="--sw:#2a2f37">Фолд</span>`;
+}
+
+/* общие хелперы */
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const fmt=x=>(+x.toFixed(1)).toString();
+let stage="early";
+try{const v=localStorage.getItem("bl_stage");if(STAGES[v])stage=v}catch(e){}
+
+/* вкладки */
+const tabs=[...document.querySelectorAll("nav button")];
+function showTab(id){tabs.forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===id));
+  document.querySelectorAll("section.tab").forEach(s=>s.hidden=s.id!==id);}
+tabs.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+if(["play","setup","ranges","calc","theory"].includes(location.hash.slice(1)))showTab(location.hash.slice(1));
+
+/* диапазоны */
+const spotList=$("spotList"),bigGrid=$("bigGrid"),bigLegend=$("bigLegend");
+let cur=null;
+function renderRange(){drawGrid(bigGrid,cur);bigLegend.innerHTML=legend(cur)+`<span style="--sw:transparent">Играем ${cur.pct.toFixed(1)}% рук</span>`;
+  [...spotList.children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===cur.id));}
+function buildRanges(){
+  const st=STAGES[stage];
+  $("rangesEyebrow").textContent="Префлоп, 8-max, BB-анте · "+st.sub;
+  $("rangesTitle").textContent="Диапазоны: "+st.label.toLowerCase()+" стадия";
+  spotList.innerHTML="";
+  const list=SPOTS.filter(s=>s.stage===stage);
+  list.forEach(s=>{const b=document.createElement("button");b.dataset.id=s.id;
+    b.innerHTML=`<span>${s.name}</span><span class="pct">${s.pct.toFixed(0)}%</span>`;b.onclick=()=>{cur=s;renderRange()};spotList.appendChild(b)});
+  cur=list[0];renderRange();
+}
+
+/* стол */
+const POS=["UTG","UTG+1","LJ","HJ","CO","BTN","SB","BB"];
+const SEATXY=[[50,90],[17,80],[5,47],[19,14],[50,6],[81,14],[95,47],[83,80]];
+const NAMES=["Вы","RiverRat","k1ngfish","Olga_P","nutsOnly","Tilt_Mode","Borscht22","ShipIt"];
+const BETXY=p=>[50+(p[0]-50)*.58,47+(p[1]-47)*.52];
+const SUITS=["s","h","d","c"],SYM={s:"♠",h:"♥",d:"♦",c:"♣"};
+const tableEl=$("table"),actEl=$("actions"),fb=$("fb");
+let mode="all",hand=null,answered=false;
+let st={ok:0,all:0,streak:0};
+try{const v=JSON.parse(localStorage.getItem("bl_stats")||"null");if(v&&typeof v.ok==="number")st=v}catch(e){}
+function saveSt(){try{localStorage.setItem("bl_stats",JSON.stringify(st))}catch(e){}
+  $("stOk").textContent=st.ok;$("stAll").textContent=st.all;
+  $("stPct").textContent=st.all?Math.round(st.ok/st.all*100)+"%":"—";$("stStreak").textContent=st.streak;}
+saveSt();
+function cardsFor(k){
+  const a=rnd(4);
+  if(k.length===3&&k[2]==="s")return[[k[0],SUITS[a]],[k[1],SUITS[a]]];
+  let b=rnd(3);if(b>=a)b++;return[[k[0],SUITS[a]],[k[1],SUITS[b]]];
+}
+function randomKey(){const c1=rnd(52);let c2=rnd(51);if(c2>=c1)c2++;
+  const r1=Math.floor(c1/4),r2=Math.floor(c2/4),hi=Math.min(r1,r2),lo=Math.max(r1,r2);
+  return c1%4===c2%4?keyAt(hi,lo):keyAt(lo,hi);}
+const bountyBB=(b,sg)=>b*.5/(10*.5)*STAGES[sg].startBB;
+
+function buildModes(){
+  const types=STAGES[stage].types;const box=$("modeChips");
+  box.innerHTML=`<button class="chip" data-mode="all">Все споты</button>`+Object.entries(types).map(([k,v])=>`<button class="chip" data-mode="${k}">${v}</button>`).join("");
+  if(mode!=="all"&&!types[mode])mode="all";
+  box.querySelectorAll(".chip").forEach(c=>{c.setAttribute("aria-pressed",c.dataset.mode===mode);
+    c.onclick=()=>{mode=c.dataset.mode;box.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===c));deal();}});
+}
+
+function deal(){
+  const S=STAGES[stage];
+  if(mode==="post"||(mode==="all"&&Math.random()<.2))return dealPost();
+  const pool=SPOTS.filter(s=>s.stage===stage&&(mode==="all"||s.type===mode));
+  const spot=pool[rnd(pool.length)];
+  const key=Math.random()<.6?spot.border[rnd(spot.border.length)]:randomKey();
+  const heroIdx=POS.indexOf(spot.hero);
+  const seats=[];
+  for(let i=0;i<8;i++){const pos=POS[(heroIdx+i)%8];
+    let stack=Math.round(S.stack[0]+Math.random()*(S.stack[1]-S.stack[0]));
+    if(i===0)stack=S.heroStack;
+    seats.push({i,pos,stack,bounty:S.bounties[rnd(S.bounties.length)],name:NAMES[i]});}
+  const hero=seats[0];
+  const vill=spot.vill?seats.find(s=>s.pos===spot.vill):null;
+  if(spot.type==="callshove"){vill.stack=spot.shove;hero.stack=Math.max(S.heroStack,spot.shove+Math.round(5+Math.random()*25));}
+  if(spot.type==="def"&&vill&&vill.stack<S.heroStack*.6)vill.stack=Math.round(S.heroStack*(.8+Math.random()));
+  const bets={};
+  seats.forEach(s=>{if(s.pos==="SB")bets[s.i]=.5;if(s.pos==="BB")bets[s.i]=1;});
+  if(vill)bets[vill.i]=spot.type==="callshove"?spot.shove:S.open;
+  let pot=1;Object.values(bets).forEach(v=>pot+=v);
+  seats.forEach(s=>{
+    const p=POS.indexOf(s.pos);
+    if(s.i===0)s.state="hero";
+    else if(vill&&s===vill)s.state=spot.type==="callshove"?"allin":"raiser";
+    else if(p<heroIdx)s.state="folded";
+    else s.state="wait";
+  });
+  hand={spot,key,cards:cardsFor(key),seats,bets,pot,vill,hero};
+  answered=false;renderTable();renderActions();
+  fb.innerHTML=`<div class="eyebrow">Разбор</div><div class="fb-text" style="color:var(--mute)">${spot.name}. Ваш ход.</div>`;
+}
+function drawTable(el,h,potEl){
+  const tableEl=el;el.querySelectorAll(".seat,.dealer,.bet").forEach(n=>n.remove());
+  h.seats.forEach(s=>{const [x,y]=SEATXY[s.i];const d=document.createElement("div");
+    d.className="seat"+(s.state==="hero"?" hero act":"")+(s.state==="folded"?" folded":"");
+    d.style.left=x+"%";d.style.top=y+"%";d.dataset.pos=s.pos;
+    const hc=h.cards.slice();while(hc.length<2)hc.push(null);
+    const cards=s.i===0?`<div class="hole">${hc.map(c=>c?`<div class="card ${c[1]}">${c[0]}<span>${SYM[c[1]]}</span></div>`:`<div class="card empty">?</div>`).join("")}</div>`
+      :(s.state!=="folded"?`<div class="hole"><i class="back"></i><i class="back"></i></div>`:"");
+    const left=s.stack-(h.bets[s.i]||0);
+    d.innerHTML=`${cards}<div class="bounty">$${s.bounty.toFixed(2)}</div><div class="plate"><div class="pname${s.tag?" tag":""}">${s.tag||s.name}</div><div class="pstack">${left<=0?"олл-ин":fmt(left)+" bb"}</div><div class="pos">${s.pos}</div></div>`;
+    tableEl.appendChild(d);
+    if(h.bets[s.i]){const b=document.createElement("div");b.className="bet";const [bx,by]=BETXY(SEATXY[s.i]);
+      b.style.left=bx+"%";b.style.top=by+"%";b.textContent=fmt(h.bets[s.i])+" bb";tableEl.appendChild(b);}
+    if(s.pos==="BB"&&!h.noAnte){const a=document.createElement("div");a.className="bet ante";const [bx,by]=BETXY(SEATXY[s.i]);
+      a.style.left=(bx+(s.i===0||s.i===4?8:0))+"%";a.style.top=(by+(s.i===0||s.i===4?0:5))+"%";a.textContent="анте 1";tableEl.appendChild(a);}
+    if(s.pos==="BTN"){const dd=document.createElement("div");dd.className="dealer";dd.textContent="D";
+      const [bx,by]=BETXY(SEATXY[s.i]);dd.style.left=(bx+6)+"%";dd.style.top=(by-4)+"%";tableEl.appendChild(dd);}
+  });
+  potEl.textContent=fmt(h.pot)+" bb";
+  let bd=el.querySelector(".board");if(!bd){bd=document.createElement("div");bd.className="board";el.appendChild(bd);}
+  const slots=Math.max(h.boardSlots||0,(h.board||[]).length);let bh="";
+  for(let i=0;i<slots;i++){const c=(h.board||[])[i];bh+=c?cardHTML(c):`<div class="card empty">?</div>`;}
+  bd.innerHTML=bh;
+}
+function renderTable(){
+  const h=hand;drawTable(tableEl,h,$("potV"));
+  const sp=h.spot,S=STAGES[stage];
+  $("spotDesc").innerHTML=
+    sp.type==="rfi"||sp.type==="push"?`${sp.hero}, ${fmt(h.hero.stack)}bb: все сфолдили до вас`
+    :sp.type==="def"?`${sp.vill} открылся ${fmt(S.open)}bb, вы на ${sp.hero}`
+    :`${sp.vill} пушит ${sp.shove}bb, вы на ${sp.hero} и покрываете`;
+}
+function renderActions(){
+  const sp=hand.spot,S=STAGES[stage],L=lblOf(sp),h=hand;
+  const posted=h.bets[0]||0;
+  let html=`<button class="btn fold" data-a="f">Фолд</button>`;
+  if(sp.type==="def"){
+    html+=`<button class="btn call" data-a="c" ${sp.noCall?"disabled":""}>Колл<small>${fmt(S.open-posted)} bb</small></button>`;
+    html+=`<button class="btn raise" data-a="r">${L.r}<small>${sp.jam?fmt(h.hero.stack)+" bb":"до "+(sp.hero==="SB"?"9.5":"10")+" bb"}</small></button>`;
+  }else if(sp.type==="callshove"){
+    html+=`<button class="btn call" data-a="c">Колл<small>${fmt(sp.shove-posted)} bb</small></button>`;
+  }else if(sp.type==="push"){
+    html+=`<button class="btn raise" data-a="r">Олл-ин<small>${fmt(h.hero.stack)} bb</small></button>`;
+  }else{
+    html+=`<button class="btn raise" data-a="r">Рейз<small>до ${sp.hero==="SB"?"3":fmt(S.open)} bb</small></button>`;
+  }
+  actEl.innerHTML=html;
+  actEl.querySelectorAll("button").forEach(b=>b.onclick=()=>answer(b.dataset.a));
+}
+function tipFor(){
+  const sp=hand.spot,h=hand,S=STAGES[stage];
+  if(sp.type==="callshove"){
+    const posted=h.bets[0]||0,call=sp.shove-posted,pot=h.pot,bb=bountyBB(h.vill.bounty,stage);
+    const plain=call/(pot+call),withB=call/(pot+call+bb);
+    return `<b>Цена колла:</b> без головы нужно ${(plain*100).toFixed(1)}% эквити. Голова ${sp.vill} ($${h.vill.bounty.toFixed(2)}) стоит ≈${fmt(bb)}bb, с ней нужно ${(withB*100).toFixed(1)}%.${stage==="late"?" На баббле и финалке ICM съедает часть этой выгоды.":""}`;
+  }
+  if(sp.type==="push"){
+    const blinds=h.seats.filter(s=>s.pos==="SB"||s.pos==="BB").filter(s=>s.i!==0);
+    const big=blinds.filter(s=>s.stack>h.hero.stack);
+    return big.length?`<b>Вас покрывают:</b> ${big.map(s=>s.pos+" ("+s.stack+"bb)").join(", ")}. Им выгодно коллировать за вашу голову ($${h.hero.bounty.toFixed(2)}), поэтому пограничные пуши лучше сбросить.`
+      :`<b>Вы покрываете блайнды.</b> Коллировать вас им рискованно, поэтому пограничные пуши можно добавлять.`;
+  }
+  if(sp.type==="def"&&h.vill){const covers=h.hero.stack>=h.vill.stack;
+    return covers?`<b>Вы покрываете ${sp.vill}</b> (${h.vill.stack}bb). Его голова $${h.vill.bounty.toFixed(2)} ≈ ${fmt(bountyBB(h.vill.bounty,stage))}bb идёт в плюс, если дело дойдёт до олл-ина.${sp.jam?" На этих стеках это происходит часто: олл-ин-диапазон можно чуть расширить.":" На 100bb это редкость, поэтому префлоп почти не меняется."}`
+      :`<b>${sp.vill} покрывает вас</b> (${h.vill.stack}bb). Ваша голова на кону, а его нет: в больших банках играйте осторожнее.`;}
+  if(stage==="mid")return `<b>Средняя стадия:</b> если за вами короткие стеки с крупными головами, которых вы покрываете, открытия можно расширить.`;
+  return sp.hero==="BTN"||sp.hero==="CO"?`<b>Поздняя позиция:</b> если блайнды короткие и вы их покрываете, открытия можно чуть расширить ради шанса на нокаут.`
+    :`<b>Ранняя позиция:</b> за вами много игроков, баунти почти не влияет на открытия. Держитесь диапазона.`;
+}
+function answer(a){
+  if(answered)return;
+  if(hand.post){if(!actEl.querySelector(`[data-a="${a}"]:not([disabled])`))return;answered=true;return answerPost(a);}const sp=hand.spot,L=lblOf(sp);
+  if(!actEl.querySelector(`[data-a="${a}"]:not([disabled])`))return;
+  answered=true;const right=sp.act(hand.key);const ok=a===right;
+  st.all++;if(ok){st.ok++;st.streak++}else st.streak=0;saveSt();
+  fb.innerHTML=`<div class="eyebrow">Разбор</div>
+    <div class="verdict ${ok?"ok":"bad"}">${ok?"Верно":"Ошибка"}</div>
+    <div class="fb-text"><b>${hand.key}</b> в споте «${sp.name}»: по таблице — <b>${L[right].toLowerCase()}</b>${ok?"":`, вы выбрали ${L[a].toLowerCase()}`}. Диапазон: ${sp.pct.toFixed(1)}% рук${sp.type==="def"?`, из них ${L.r.toLowerCase()} ${sp.rpct.toFixed(1)}%`:""}.</div>
+    <div class="grid small" id="miniGrid"></div><div class="legend">${legend(sp)}</div>
+    <div class="tip">${tipFor()}</div>
+    <button class="btn next" id="nextBtn">Следующая раздача</button>`;
+  drawGrid($("miniGrid"),sp,hand.key);
+  $("nextBtn").onclick=deal;
+  actEl.querySelectorAll("button").forEach(b=>b.disabled=true);
+}
+document.addEventListener("keydown",e=>{
+  if($("play").hidden||e.target.matches("input,select"))return;
+  const k=e.key.toLowerCase();
+  if(k==="f"||k==="а")answer("f");else if(k==="c"||k==="с")answer("c");else if(k==="r"||k==="к")answer("r");
+  else if(k===" "&&answered){e.preventDefault();deal();}
+});
+
+/* калькулятор */
+const PRESETS={
+  early:{cPot:27.5,cCall:24,cBounty:5,cStart:100,cDisc:0},
+  mid:{cPot:22.5,cCall:19,cBounty:10,cStart:33,cDisc:0},
+  late:{cPot:14.5,cCall:11,cBounty:15,cStart:8,cDisc:15}
+};
+function applyPreset(p){Object.entries(PRESETS[p]).forEach(([k,v])=>$(k).value=v);$("cCover").checked=true;
+  document.querySelectorAll("#calcPresets .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.p===p));calc();}
+document.querySelectorAll("#calcPresets .chip").forEach(c=>c.onclick=()=>applyPreset(c.dataset.p));
+function calc(){
+  const pot=+$("cPot").value||0,call=+$("cCall").value||0,b=+$("cBounty").value||0,buy=+$("cBuy").value||0,
+    start=+$("cStart").value||0,share=(+$("cShare").value||0)/100,prize=(+$("cPrize").value||50)/100,disc=(+$("cDisc").value||0)/100,cover=$("cCover").checked;
+  const bbPerDollar=buy>0?start/(buy*prize):0;
+  const bbV=cover?b*share*bbPerDollar*(1-disc):0;
+  const plain=call/(pot+call),withB=call/(pot+call+bbV);
+  const f=x=>isFinite(x)?(x*100).toFixed(1)+"%":"—";
+  $("rPlain").textContent=f(plain);$("rBounty").textContent=f(withB);
+  $("fPlain").style.width=Math.min(100,plain*100||0)+"%";$("fBounty").style.width=Math.min(100,withB*100||0)+"%";
+  $("rLine").innerHTML=cover?`Голова стоит для вас <em>≈${bbV.toFixed(1)} bb</em>. Нужное эквити ниже на <em>${((plain-withB)*100).toFixed(1)} п.п.</em>`
+    :`Вы не покрываете оппонента: баунти не выиграть, считаем как обычный спот.`;
+  const eq=withB*100;
+  $("rTip").innerHTML=!isFinite(eq)?"Заполните поля.":eq<30?`<b>До ${eq.toFixed(0)}% эквити</b> хватает даже руке вроде K7o против широкого пуша. Коллируйте широко.`
+    :eq<40?`<b>${eq.toFixed(0)}% эквити</b>: против пуша 20–25% рук это большинство тузов, пар и бродвеев.`
+    :`<b>${eq.toFixed(0)}% эквити</b> нужно много: коллируйте только сильную часть диапазона.`;
+}
+document.querySelectorAll("#calc input").forEach(i=>i.addEventListener("input",()=>{
+  document.querySelectorAll("#calcPresets .chip").forEach(c=>c.setAttribute("aria-pressed","false"));calc();}));
+
+/* теория */
+function buildTheory(){
+  const body=$("theoryBody");body.innerHTML="";
+  body.appendChild($("th-common").content.cloneNode(true));
+  body.appendChild($("th-"+stage).content.cloneNode(true));
+  $("theoryTitle").textContent="Теория PKO: "+STAGES[stage].label.toLowerCase()+" стадия";
+}
+
+/* постфлоп-движок */
+const toNum=c=>(12-ix(c[0]))*4+SUITS.indexOf(c[1]);
+const toArr=n=>[R[12-(n>>2)],SUITS[n&3]];
+const RN="23456789TJQKA";
+const RNAME=["двойки","тройки","четвёрки","пятёрки","шестёрки","семёрки","восьмёрки","девятки","десятки","валеты","дамы","короли","тузы"];
+function straightHi(m){for(let h=12;h>=4;h--)if(((m>>(h-4))&31)===31)return h;return (m&0x100F)===0x100F?3:-1;}
+function evalHand(cs){
+  const rc=new Array(13).fill(0),sc=[0,0,0,0],sm=[0,0,0,0];let mask=0;
+  for(const c of cs){const r=c>>2,s=c&3;rc[r]++;sc[s]++;sm[s]|=1<<r;mask|=1<<r;}
+  let fl=-1;for(let s=0;s<4;s++)if(sc[s]>=5)fl=s;
+  if(fl>=0){const sf=straightHi(sm[fl]);if(sf>=0)return 8<<20|sf<<16;}
+  const q=[],t=[],p=[];for(let r=12;r>=0;r--){if(rc[r]===4)q.push(r);else if(rc[r]===3)t.push(r);else if(rc[r]===2)p.push(r);}
+  const kick=(ex,n)=>{let v=0,k=0;for(let r=12;r>=0&&k<n;r--)if(rc[r]&&!ex.includes(r)){v=v<<4|r;k++;}while(k<n){v<<=4;k++;}return v;};
+  if(q.length)return 7<<20|q[0]<<16|kick([q[0]],1)<<12;
+  if(t.length&&(t.length>1||p.length)){const pp=Math.max(t[1]??-1,p[0]??-1);return 6<<20|t[0]<<16|pp<<12;}
+  if(fl>=0){let v=0,k=0;for(let r=12;r>=0&&k<5;r--)if(sm[fl]>>r&1){v=v<<4|r;k++;}return 5<<20|v;}
+  const st=straightHi(mask);if(st>=0)return 4<<20|st<<16;
+  if(t.length)return 3<<20|t[0]<<16|kick([t[0]],2)<<8;
+  if(p.length>=2)return 2<<20|p[0]<<16|p[1]<<12|kick([p[0],p[1]],1)<<8;
+  if(p.length)return 1<<20|p[0]<<16|kick([p[0]],3)<<4;
+  return kick([],5);
+}
+const catOf=v=>v>>20;
+const CATN=["старшая карта","пара","две пары","сет / трипс","стрит","флеш","фулл-хаус","каре","стрит-флеш"];
+function combosFor(keys,dead){
+  const out=[];const dset=new Set(dead);
+  keys.forEach(k=>{const a=12-ix(k[0]),b=12-ix(k[1]);
+    for(let s1=0;s1<4;s1++)for(let s2=0;s2<4;s2++){
+      if(k.length===2){if(s2<=s1)continue;}else if(k[2]==="s"){if(s1!==s2)continue;}else if(s1===s2)continue;
+      const c1=a*4+s1,c2=b*4+s2;if(dset.has(c1)||dset.has(c2))continue;out.push([c1,c2]);}});
+  return out;
+}
+function equity(hero,board,combos,iters){
+  const dead=new Set([...hero,...board]);const deck=[];for(let c=0;c<52;c++)if(!dead.has(c))deck.push(c);
+  const need=5-board.length;let win=0,n=0;
+  const score=(b)=>{const hv=evalHand([...hero,...b]);return hv;};
+  if(need===0){const hv=score(board);combos.forEach(v=>{const vv=evalHand([...v,...board]);win+=hv>vv?1:hv===vv?.5:0;n++;});return win/n;}
+  if(need===1){combos.forEach(v=>{deck.forEach(c=>{if(c===v[0]||c===v[1])return;const b=[...board,c];
+    const hv=score(b),vv=evalHand([...v,...b]);win+=hv>vv?1:hv===vv?.5:0;n++;});});return win/n;}
+  for(let i=0;i<iters;i++){const v=combos[rnd(combos.length)];const b=board.slice();
+    while(b.length<5){const c=deck[rnd(deck.length)];if(c===v[0]||c===v[1]||b.includes(c))continue;b.push(c);}
+    const hv=score(b),vv=evalHand([...v,...b]);win+=hv>vv?1:hv===vv?.5:0;n++;}
+  return win/n;
+}
+function draws(hole,board){
+  const all=[...hole,...board];const res={fd:false,sd:0};
+  if(board.length>=5)return res;
+  for(let s=0;s<4;s++){const cnt=all.filter(c=>(c&3)===s).length;if(cnt===4&&hole.some(c=>(c&3)===s))res.fd=true;}
+  let mask=0;all.forEach(c=>mask|=1<<(c>>2));
+  if(straightHi(mask)<0){let ways=0;for(let r=0;r<13;r++){if(mask>>r&1)continue;const m2=mask|1<<r;const h=straightHi(m2);
+      if(h>=0){let hm=0;hole.forEach(c=>hm|=1<<(c>>2));const span=h===3?0x100F:(31<<(h-4));if(span&hm)ways++;}}res.sd=ways;}
+  return res;
+}
+function hitFilter(v,board){
+  const full=catOf(evalHand([...v,...board]));
+  const boardOnly=board.length>=2?catOf(evalPartial(board)):0;
+  if(full>=1&&full>boardOnly)return true;
+  const d=draws(v,board);return d.fd||d.sd>=2;
+}
+function evalPartial(cs){const rc=new Array(13).fill(0);cs.forEach(c=>rc[c>>2]++);const mx=Math.max(...rc);const prs=rc.filter(x=>x===2).length;
+  return (mx>=4?7:mx===3?3:prs>=2?2:prs===1?1:0)<<20;}
+function describe(hole,board){
+  const v=evalHand([...hole,...board]);const cat=catOf(v);
+  const boardCat=catOf(evalPartial(board));
+  let name=CATN[cat];
+  const br=board.map(c=>c>>2).sort((a,b)=>b-a);
+  const hr=hole.map(c=>c>>2);
+  if(cat===1){const pr=(v>>16)&15;
+    if(hr[0]===hr[1]&&hr[0]>br[0])name="оверпара";
+    else if(hr[0]===hr[1])name="карманная пара ниже топ-карты";
+    else if(pr===br[0])name="топ-пара";
+    else if(!hr.includes(pr))name="пара на борде";
+    else name=pr===br[1]?"средняя пара":"младшая пара";}
+  if(cat===3&&hr[0]===hr[1])name="сет";
+  if(cat>=1&&cat===boardCat&&cat!==1)name+=" (на борде)";
+  const d=draws(hole,board);const dr=[];
+  if(d.fd)dr.push("флеш-дро");if(d.sd>=2)dr.push("двустороннее стрит-дро");else if(d.sd===1)dr.push("гатшот");
+  let outs=0;
+  if(board.length<5){const dead=new Set([...hole,...board]);
+    for(let c=0;c<52;c++){if(dead.has(c))continue;const nv=evalHand([...hole,...board,c]),nc=catOf(nv);
+      const bnc=catOf(evalPartial([...board,c]));const hits=hole.some(x=>(x>>2)===(c>>2));
+      if(nc>cat&&nc>=2&&nc>bnc&&(hits||nc>=4))outs++;}}
+  return {cat,name,draws:dr,outs};
+}
+function texture(board){
+  const sc=[0,0,0,0];board.forEach(c=>sc[c&3]++);const mx=Math.max(...sc);
+  const rs=board.map(c=>c>>2);const paired=new Set(rs).size<rs.length;
+  const rset=new Set(rs);if(rset.has(12))rset.add(-1);
+  let conn=false;for(let lo=-1;lo<=8;lo++){let cnt=0;for(let r=lo;r<=lo+4;r++)if(rset.has(r))cnt++;if(cnt>=3)conn=true;}
+  const parts=[];
+  parts.push(board.length===3?(mx===3?"монотонный":mx===2?"двухмастный":"радуга"):(mx>=3?(mx>=4?"четыре в масть":"флеш возможен"):"без флеша"));
+  if(paired)parts.push("спаренный");
+  parts.push(conn?"связанный":"разрозненный");
+  parts.push("старшая "+RN[Math.max(...rs)]);
+  return {text:parts.join(", "),wet:(mx>=2&&board.length===3)||conn,mono:mx>=3,paired,conn};
+}
+const unionSet=s=>new Set([...s.rs,...s.cs]);
+function cardHTML(c){return `<div class="card ${c[1]}">${c[0]}<span>${SYM[c[1]]}</span></div>`;}
+
+/* постфлоп на столе */
+const POSTCFG={early:{v:[18,40],open:2.2},mid:{v:[10,25],open:2},late:{v:[7,14],open:2}};
+function dealPost(){
+  const S=STAGES[stage],cfg=POSTCFG[stage];
+  const heroPos=["HJ","CO","BTN"][rnd(3)];
+  const heroSpot=SPOTS.find(s=>s.stage==="early"&&s.type==="rfi"&&s.hero===heroPos);
+  const bbSpot=SPOTS.find(s=>s.stage==="early"&&s.type==="def"&&s.hero==="BB"&&s.vill===(heroPos==="HJ"?"CO":heroPos));
+  const heroKeys=[...heroSpot.rs],bbKeys=[...bbSpot.cs];
+  let best=null;
+  for(let t=0;t<14;t++){
+    const vStack=cfg.v[0]+rnd(cfg.v[1]-cfg.v[0]+1);
+    const k=heroKeys[rnd(heroKeys.length)];
+    const hc=cardsFor(k).map(toNum);
+    const deck=[];for(let c=0;c<52;c++)if(!hc.includes(c))deck.push(c);
+    const board=[];while(board.length<3){const c=deck[rnd(deck.length)];if(!board.includes(c))board.push(c);}
+    const vc=combosFor(bbKeys,[...hc,...board]).filter(v=>hitFilter(v,board));
+    if(vc.length<5)continue;
+    const vb=S.bounties[rnd(S.bounties.length)];
+    const P=cfg.open*2+.5+1,vRem=vStack-cfg.open;
+    const bb=bountyBB(vb,stage);
+    const req=vRem/(P+2*vRem+bb),reqPlain=vRem/(P+2*vRem);
+    const eq=equity(hc,board,vc,2500);
+    const cand={heroPos,k,hc,board,vc,vStack,vRem,vb,P,bb,req,reqPlain,eq};
+    best=cand;if(Math.abs(eq-req)<.15)break;
+  }
+  if(!best){return dealPost();}
+  const heroIdx=POS.indexOf(best.heroPos);
+  const seats=[];
+  for(let i=0;i<8;i++){const pos=POS[(heroIdx+i)%8];
+    let stack=Math.round(S.stack[0]+Math.random()*(S.stack[1]-S.stack[0]));
+    if(i===0)stack=Math.max(S.heroStack,best.vStack+Math.round(8+Math.random()*20));
+    if(pos==="BB")stack=best.vStack;
+    seats.push({i,pos,stack,bounty:pos==="BB"?best.vb:S.bounties[rnd(S.bounties.length)],name:NAMES[i]});}
+  const vill=seats.find(s=>s.pos==="BB"),hero=seats[0];
+  seats.forEach(s=>s.state=s.i===0?"hero":s===vill?"raiser":"folded");
+  hero.stack-=POSTCFG[stage].open;vill.stack=best.vRem;
+  const bets={};bets[vill.i]=best.vRem;
+  hand={spot:null,post:best,key:best.k,cards:best.hc.map(toArr),board:best.board.map(toArr),seats,bets,pot:best.P+best.vRem,vill,hero};
+  answered=false;
+  drawTable(tableEl,hand,$("potV"));
+  $("spotDesc").innerHTML=`${best.heroPos} открылся, BB заколлировал. Флоп: BB пушит ${fmt(best.vRem)}bb в банк ${fmt(best.P)}bb`;
+  actEl.innerHTML=`<button class="btn fold" data-a="f">Фолд</button><button class="btn call" data-a="c">Колл<small>${fmt(best.vRem)} bb</small></button>`;
+  actEl.querySelectorAll("button").forEach(b=>b.onclick=()=>answer(b.dataset.a));
+  fb.innerHTML=`<div class="eyebrow">Разбор</div><div class="fb-text" style="color:var(--mute)">Постфлоп: колл олл-ина на флопе. Ваш ход.</div>`;
+}
+function answerPost(a){
+  const p=hand.post;const right=p.eq>=p.req?"c":"f";const edge=Math.abs(p.eq-p.req)<.025;
+  const ok=a===right||edge;
+  st.all++;if(ok){st.ok++;st.streak++}else st.streak=0;saveSt();
+  const d=describe(p.hc,p.board),tx=texture(p.board);
+  fb.innerHTML=`<div class="eyebrow">Разбор</div>
+    <div class="verdict ${ok?"ok":"bad"}">${edge?"Пограничный спот":ok?"Верно":"Ошибка"}</div>
+    <div class="fb-text">Ваше эквити против диапазона пуша: <b>${(p.eq*100).toFixed(1)}%</b>. Нужно <b>${(p.req*100).toFixed(1)}%</b> с головой и ${(p.reqPlain*100).toFixed(1)}% без неё. Правильно: <b>${right==="c"?"колл":"фолд"}</b>.</div>
+    <div class="meter"><div class="top"><span>Ваше эквити</span><b>${(p.eq*100).toFixed(0)}%</b></div><div class="track"><div class="fill" style="width:${p.eq*100}%;background:var(--call)"></div></div></div>
+    <div class="meter"><div class="top"><span>Нужно с головой</span><b>${(p.req*100).toFixed(0)}%</b></div><div class="track"><div class="fill" style="width:${p.req*100}%;background:var(--gold)"></div></div></div>
+    <div class="facts"><div><span>Рука</span><b>${d.name}${d.draws.length?" + "+d.draws.join(", "):""}</b></div>
+      <div><span>Ауты</span><b>${d.outs||"—"}</b></div><div><span>Борд</span><b>${tx.text}</b></div>
+      <div><span>Диапазон BB</span><b>защита против ${p.heroPos}, только пара+ и сильные дро · ${p.vc.length} комбо</b></div></div>
+    <div class="tip"><b>Голова BB</b> ($${p.vb.toFixed(2)}) ≈ ${fmt(p.bb)}bb и снижает нужное эквити на ${((p.reqPlain-p.req)*100).toFixed(1)} п.п. Вы покрываете BB, поэтому она в игре.</div>
+    <button class="btn next" id="nextBtn">Следующая раздача</button>`;
+  $("nextBtn").onclick=deal;
+  actEl.querySelectorAll("button").forEach(b=>b.disabled=true);
+}
+
+/* разбор раздачи: действия всех игроков */
+const STREET_N={pre:0,flop:3,turn:4,river:5};
+const STREET_RU={pre:"префлоп",flop:"флоп",turn:"тёрн",river:"ривер"};
+const POST_ORDER=["SB","BB","UTG","UTG+1","LJ","HJ","CO","BTN"];
+const ANY2="22+,A2s+,K2s+,Q2s+,J2s+,T2s+,92s+,82s+,72s+,62s+,52s+,42s+,32s,A2o+,K2o+,Q2o+,J2o+,T2o+,92o+,82o+,72o+,62o+,52o+,42o+,32o";
+const ACTS={wait:"Ещё не ходил",fold:"Фолд",check:"Чек",call:"Колл",bet:"Ставка / рейз",allin:"Олл-ин",inallin:"Уже олл-ин"};
+const SU={heroPos:"BB",cards:[["K","s"],["9","h"]],board:[["9","d"],["7","c"],["2","s"]],street:"pre",target:"hand",
+  potStart:6,hit:true,players:{}};
+POS.forEach(p=>SU.players[p]={stack:30,bounty:10,act:"wait",amt:0,range:"auto",custom:"22+,ATs+,KQs,AJo+"});
+SU.players.BB.stack=40;SU.players.BTN.stack=15;SU.players.BTN.bounty=15;
+const sTable=$("sTable");
+const order=()=>SU.street==="pre"?POS:POST_ORDER;
+const isPre=()=>SU.street==="pre";
+
+function handKey(cards){if(cards.length<2)return null;
+  const a=ix(cards[0][0]),b=ix(cards[1][0]),hi=Math.min(a,b),lo=Math.max(a,b);
+  return cards[0][1]===cards[1][1]?keyAt(hi,lo):keyAt(lo,hi);}
+const stageByEff=e=>e>=60?"early":e>=20?"mid":"late";
+function findSpot(stg,type,hero,vill){
+  const list=SPOTS.filter(s=>s.stage===stg&&s.type===type);
+  if(!list.length)return null;
+  const hi=POS.indexOf(hero);let best=null,score=1e9;
+  list.forEach(s=>{let d=Math.abs(POS.indexOf(s.hero)-hi)*10;
+    if(vill&&s.vill)d+=Math.abs(POS.indexOf(s.vill)-POS.indexOf(vill));
+    if(type!=="rfi"&&type!=="push"&&s.hero!==hero)d+=1000;
+    if(d<score){score=d;best=s;}});
+  if(!best||score>=1000)return null;
+  return {spot:best,exact:score===0};
+}
+
+/* состояние улицы */
+function blindOf(pos){if(!isPre())return 0;const st=SU.players[pos].stack;return Math.min(pos==="SB"?.5:pos==="BB"?1:0,st);}
+function computeState(){
+  const rows={};let maxBet=0;
+  POS.forEach(p=>{const pl=SU.players[p],b=blindOf(p);let c=b;
+    if(p!==SU.heroPos){if(pl.act==="bet")c=Math.min(pl.stack,Math.max(pl.amt||0,b));if(pl.act==="allin")c=pl.stack;}
+    rows[p]={c};if(pl.act!=="call"||p===SU.heroPos)maxBet=Math.max(maxBet,c);});
+  POS.forEach(p=>{if(p!==SU.heroPos&&SU.players[p].act==="call")rows[p].c=Math.min(SU.players[p].stack,maxBet);});
+  const heroP=SU.players[SU.heroPos];
+  const heroC=rows[SU.heroPos].c;
+  const toCall=Math.max(0,Math.min(heroP.stack,maxBet)-heroC);
+  let pot=isPre()?1:SU.potStart;POS.forEach(p=>pot+=rows[p].c);
+  const opps=POS.filter(p=>p!==SU.heroPos);
+  const active=opps.filter(p=>isPre()?["check","call","bet","allin"].includes(SU.players[p].act):SU.players[p].act!=="fold");
+  const hiO=order().indexOf(SU.heroPos);
+  const waiting=opps.filter(p=>SU.players[p].act==="wait"&&(isPre()||order().indexOf(p)>hiO));
+  return {rows,maxBet,heroC,toCall,pot,active,waiting,opps};
+}
+function tagOf(p){const pl=SU.players[p];
+  if(p===SU.heroPos)return null;
+  return {fold:"Фолд",check:"Чек",call:"Колл",bet:(isPre()?"Рейз ":"Ставка ")+fmt(pl.amt||0),allin:"Олл-ин",inallin:"Олл-ин",wait:null}[pl.act];}
+
+/* пресеты */
+function resetActs(){const hi=order().indexOf(SU.heroPos);
+  POS.forEach(p=>{const pl=SU.players[p];if(p===SU.heroPos)return;
+    if(!isPre()&&(pl.act==="fold"||pl.act==="inallin"))return;
+    pl.act=isPre()&&order().indexOf(p)<hi?"fold":"wait";pl.amt=0;});}
+function before(){const hi=order().indexOf(SU.heroPos);return order().filter((p,i)=>i<hi&&p!==SU.heroPos&&(isPre()||SU.players[p].act!=="fold"));}
+function preset(kind){
+  resetActs();
+  const b=before();
+  if(!isPre()&&kind==="folds"){POS.forEach(p=>{if(p!==SU.heroPos&&SU.players[p].act==="wait"&&before().includes(p))SU.players[p].act="check";});return;}
+  if(kind==="folds"||!b.length)return;
+  const v=b.includes("BTN")?"BTN":b.includes("CO")?"CO":b[b.length-1];
+  const pl=SU.players[v];
+  if(!isPre())b.forEach(p=>{if(p!==v&&order().indexOf(p)<order().indexOf(v))SU.players[p].act="check";});
+  if(kind==="open"){pl.act="bet";pl.amt=isPre()?2.2:Math.round(SU.potStart*.5*2)/2;}
+  if(kind==="shove")pl.act="allin";
+  if(kind==="multi"&&isPre()){
+    if(b.length>=2){const r=b[b.length-2],c=b[b.length-1];SU.players[r].act="bet";SU.players[r].amt=2.2;SU.players[c].act="call";}
+    else{pl.act="bet";pl.amt=2.2;}}
+}
+
+/* диапазоны соперников */
+function autoRangeFor(p){
+  const pl=SU.players[p],pick=(stg,type,hero,vill)=>{const m=findSpot(stg,type,hero,vill);return m?m.spot:null;};
+  const st=computeState();
+  const aggr=POS.filter(q=>q!==p&&q!==SU.heroPos&&["bet","allin"].includes(SU.players[q].act));
+  let sp=null,why="";
+  if(isPre()){
+    if(pl.act==="allin"){sp=pl.stack<=20?pick("late","push",p):null;
+      if(sp)why="пуш "+p;else{sp=pick("mid","def","BB",p)||pick("early","def","BB","CO");sp={rs:sp.rs,cs:new Set()};why="олл-ин-диапазон (3-бет часть защиты)";}}
+    else if(pl.act==="bet"){const raisedBefore=POS.some(q=>q!==p&&SU.players[q].act==="bet"&&(SU.players[q].amt||0)<(pl.amt||0));
+      if(raisedBefore){const s=pick("early","def","BB",p);sp={rs:s.rs,cs:new Set()};why="3-бет-диапазон";}
+      else{sp=pick("early","rfi",p);why="открытие "+p;}}
+    else if(pl.act==="call"){
+      if(p==="BB"||p==="SB"){const s=pick("early","def",p==="SB"?"SB":"BB",aggr[0]||"BTN");sp=s?{rs:s.cs.size?s.cs:s.rs,cs:new Set()}:null;why="защита "+p;}
+      else{const s=pick("early","rfi",p);sp=s;why="колл-диапазон ≈ открытие "+p;}}
+    else{return {set:parse(ANY2),name:"любые две"};}
+  }else{
+    if(pl.act==="inallin"&&pl.stack<=20&&p!=="BB"){sp=pick("late","push",p);why="пуш "+p+" на префлопе";}
+    else if(p==="BB"){sp=pick("early","def","BB",SU.heroPos==="BB"?"BTN":SU.heroPos);why="защита BB";}
+    else if(p==="SB"){sp=pick("early","rfi","SB");why="диапазон SB";}
+    else{sp=pick("early","rfi",p);why="префлоп-диапазон "+p;}
+  }
+  if(!sp)return {set:parse(ANY2),name:"любые две"};
+  return {set:new Set([...sp.rs,...sp.cs]),name:"авто: "+why};
+}
+function rangeFor(p){const pl=SU.players[p];
+  if(pl.range==="auto")return autoRangeFor(p);
+  if(pl.range==="any")return {set:parse(ANY2),name:"любые две"};
+  if(pl.range==="custom")return {set:parse(pl.custom),name:"свой диапазон"};
+  const sp=SPOTS.find(s=>s.id===pl.range);return sp?{set:unionSet(sp),name:sp.name}:{set:parse(ANY2),name:"любые две"};}
+
+/* эквити против нескольких соперников */
+function equityMulti(hero,board,lists,iters){
+  if(lists.length===1)return equity(hero,board,lists[0],iters);
+  const dead=new Set([...hero,...board]);const deck=[];for(let c=0;c<52;c++)if(!dead.has(c))deck.push(c);
+  let win=0,n=0;
+  for(let i=0;i<iters;i++){const used=new Set(dead);const vs=[];let ok=true;
+    for(const L of lists){let v=null;for(let t=0;t<40;t++){const x=L[rnd(L.length)];if(!used.has(x[0])&&!used.has(x[1])){v=x;break;}}
+      if(!v){ok=false;break;}used.add(v[0]);used.add(v[1]);vs.push(v);}
+    if(!ok)continue;
+    const b=board.slice();while(b.length<5){const c=deck[rnd(deck.length)];if(used.has(c)||b.includes(c))continue;b.push(c);}
+    const hv=evalHand([...hero,...b]);let best=-1,ties=0;
+    vs.forEach(v=>{const vv=evalHand([...v,...b]);if(vv>best){best=vv;ties=1;}else if(vv===best)ties++;});
+    win+=hv>best?1:hv===best?1/(ties+1):0;n++;}
+  return n?win/n:0;
+}
+
+/* контролы */
+(function buildPicker(){
+  const box=$("picker");let html="";
+  for(const su of SUITS)for(const r of R)html+=`<button class="pk ${su}" data-c="${r}${su}" aria-label="${r}${SYM[su]}">${r}<span>${SYM[su]}</span></button>`;
+  box.innerHTML=html;
+  box.onclick=e=>{const b=e.target.closest(".pk");if(!b)return;
+    const c=[b.dataset.c[0],b.dataset.c[1]];
+    const onBoard=!isPre()&&SU.target==="board";
+    const list=onBoard?SU.board:SU.cards,other=onBoard?SU.cards:SU.board,max=onBoard?STREET_N[SU.street]:2;
+    if(!isPre()&&other.some(x=>x[0]===c[0]&&x[1]===c[1]))return;
+    const i=list.findIndex(x=>x[0]===c[0]&&x[1]===c[1]);
+    if(i>=0)list.splice(i,1);else{list.push(c);if(list.length>max)list.shift();}
+    if(!onBoard&&SU.cards.length===2&&!isPre()&&SU.board.length<STREET_N[SU.street])SU.target="board";
+    updateSetup();};
+})();
+$("sHero").innerHTML=POS.map(p=>`<button class="chip" data-pos="${p}">${p}</button>`).join("");
+$("sHero").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;SU.heroPos=b.dataset.pos;
+  const pl=SU.players[SU.heroPos];pl.act="wait";pl.amt=0;updateSetup();};
+$("sStreet").onclick=e=>{const b=e.target.closest(".chip");if(!b||b.dataset.st===SU.street)return;
+  const prev=computeState();const prevPot=prev.pot+prev.toCall;const wasPre=isPre();
+  SU.street=b.dataset.st;const n=STREET_N[SU.street];
+  if(n){SU.potStart=Math.round((wasPre||SU.street!=="flop"?prevPot:SU.potStart)*2)/2;}
+  if(n)POS.forEach(p=>{const pl=SU.players[p];if(p===SU.heroPos)return;
+      if(pl.act==="allin"||pl.act==="inallin")pl.act="inallin";
+      else if(pl.act==="fold"||(wasPre&&pl.act==="wait"))pl.act="fold";
+      else pl.act="wait";pl.amt=0;});
+  else resetActs();
+  if(SU.board.length>n)SU.board.length=n;
+  SU.target=n&&SU.board.length<n&&SU.cards.length===2?"board":(n?SU.target:"hand");updateSetup();};
+$("sTarget").onclick=e=>{const b=e.target.closest(".chip");if(!b||b.disabled)return;SU.target=b.dataset.t;updateSetup(true);};
+$("sPreset").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;preset(b.dataset.k);updateSetup();};
+let sTimer=null;
+const later=()=>{clearTimeout(sTimer);sTimer=setTimeout(()=>updateSetup(true),180);};
+$("sPotStart").addEventListener("input",()=>{SU.potStart=+$("sPotStart").value||0;later();});
+["sStart","sBuy"].forEach(id=>$(id).addEventListener("input",later));
+$("sHit").onchange=()=>{SU.hit=$("sHit").checked;updateSetup(true);};
+$("sEven").onclick=()=>{POS.forEach(p=>{SU.players[p].stack=30;SU.players[p].bounty=10;});updateSetup();};
+$("sRandom").onclick=()=>{POS.forEach(p=>{SU.players[p].stack=Math.round(8+Math.random()*60);SU.players[p].bounty=[5,7.5,10,15,20,30][rnd(6)];});updateSetup();};
+const RANGE_OPTS=`<option value="auto">Авто</option><option value="any">Любые две</option>`+
+  ["early","mid","late"].map(sg=>`<optgroup label="${STAGES[sg].label} стадия">`+SPOTS.filter(s=>s.stage===sg).map(s=>`<option value="${s.id}">${s.name}</option>`).join("")+`</optgroup>`).join("")+
+  `<option value="custom">Свой…</option>`;
+const sPl=$("sPlayers");
+sPl.addEventListener("input",e=>{const t=e.target;const p=t.dataset.pos;if(!p)return;const pl=SU.players[p];
+  if(t.dataset.f==="custom"){pl.custom=t.value;later();return;}
+  if(t.tagName==="SELECT")return;
+  const v=+t.value;if(!(v>=0))return;
+  if(t.dataset.f==="amt"){pl.amt=v;if(pl.act!=="bet")pl.act="bet";}else pl[t.dataset.f]=v;
+  later();});
+sPl.addEventListener("change",e=>{const t=e.target;const p=t.dataset.pos;if(!p||t.tagName!=="SELECT")return;const pl=SU.players[p];
+  if(t.dataset.f==="act"){pl.act=t.value;
+    if(pl.act==="bet"&&!(pl.amt>0)){const st=computeState();pl.amt=isPre()?(st.maxBet>1?Math.round(st.maxBet*3*2)/2:2.2):Math.max(1,Math.round(Math.max(st.maxBet*3,SU.potStart*.5)*2)/2);}
+    updateSetup();}
+  if(t.dataset.f==="range"){pl.range=t.value;updateSetup();}});
+sTable.addEventListener("click",e=>{const s=e.target.closest(".seat");if(!s)return;const inp=$("pa-"+s.dataset.pos)||$("ps-"+s.dataset.pos);if(inp){inp.focus();}});
+
+function renderPlayers(st){
+  const ord=order();
+  sPl.innerHTML=ord.map(p=>{const pl=SU.players[p],me=p===SU.heroPos;const inHand=st.active.includes(p);
+    const actSel=me?`<span class="me-act">вы решаете${st.toCall>0?` · колл ${fmt(st.toCall)}`:""}</span>`
+      :`<select id="pa-${p}" data-pos="${p}" data-f="act" aria-label="Действие ${p}">${Object.entries(ACTS).filter(([k])=>k!=="inallin"||!isPre()).map(([k,v])=>`<option value="${k}" ${pl.act===k?"selected":""}>${k==="wait"&&isPre()&&(p==="SB"||p==="BB")?"Блайнд, не ходил":v}</option>`).join("")}</select>`;
+    const amt=me?`<span class="mute">${st.heroC?fmt(st.heroC):"—"}</span>`
+      :`<input data-pos="${p}" data-f="amt" type="number" min="0" step="0.5" value="${pl.act==="bet"?pl.amt:fmt(st.rows[p].c)}" ${pl.act==="bet"?"":"disabled"} aria-label="Сумма ${p}">`;
+    const rng=me||!inHand?`<span class="mute">${me?"":"—"}</span>`
+      :`<select data-pos="${p}" data-f="range" aria-label="Диапазон ${p}">${RANGE_OPTS}</select>${pl.range==="custom"?`<input data-pos="${p}" data-f="custom" type="text" value="${pl.custom}" style="margin-top:4px;font-size:12px" aria-label="Свой диапазон ${p}">`:""}`;
+    return `<tr class="${me?"me":inHand?"vl":pl.act==="fold"?"fd":""}"><td>${p}${me?" · вы":""}</td>
+      <td><input id="ps-${p}" type="number" min="0" step="0.5" data-pos="${p}" data-f="stack" value="${pl.stack}" aria-label="Стек ${p}"></td>
+      <td><input type="number" min="0" step="0.5" data-pos="${p}" data-f="bounty" value="${pl.bounty}" aria-label="Голова ${p}"></td>
+      <td>${actSel}</td><td>${amt}</td><td>${rng}</td></tr>`;}).join("");
+  ord.forEach(p=>{const s=sPl.querySelector(`select[data-f="range"][data-pos="${p}"]`);if(s)s.value=SU.players[p].range;});
+}
+
+function updateSetup(keepInputs){
+  const pre=isPre(),N=STREET_N[SU.street];
+  if(pre)SU.target="hand";
+  const st=computeState();
+  /* контролы */
+  $("sHero").querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pos===SU.heroPos));
+  $("sStreet").querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.st===SU.street));
+  $("sPreset").innerHTML=pre
+    ?`<button class="chip" data-k="folds">Все сфолдили до вас</button><button class="chip" data-k="open">Открытие перед вами</button><button class="chip" data-k="multi">Открытие и колл</button><button class="chip" data-k="shove">Олл-ин перед вами</button>`
+    :`<button class="chip" data-k="folds">Чек к вам</button><button class="chip" data-k="open">Ставка 50% перед вами</button><button class="chip" data-k="shove">Олл-ин перед вами</button>`;
+  $("sPotStartF").hidden=pre;$("sHitF").hidden=pre;
+  if(!keepInputs)$("sPotStart").value=SU.potStart;
+  $("sHit").checked=SU.hit;
+  const used=new Set(SU.cards.map(c=>c.join(""))),onb=new Set(pre?[]:SU.board.map(c=>c.join("")));
+  const tBoard=!pre&&SU.target==="board";
+  $("picker").querySelectorAll(".pk").forEach(b=>{b.setAttribute("aria-pressed",used.has(b.dataset.c));b.classList.toggle("onboard",onb.has(b.dataset.c));
+    b.classList.toggle("locked",tBoard?used.has(b.dataset.c):onb.has(b.dataset.c));});
+  $("sTarget").querySelectorAll(".chip").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.t===SU.target);b.disabled=b.dataset.t==="board"&&pre;});
+  $("sPickLbl").textContent=tBoard?`Борд · ${SU.board.length} из ${N}`:"Ваши карты · нажмите две";
+  $("sActLbl").textContent=`Игроки и действия · ${STREET_RU[SU.street]}`;
+  /* стол */
+  const heroIdx=POS.indexOf(SU.heroPos);const seats=[];
+  for(let i=0;i<8;i++){const pos=POS[(heroIdx+i)%8],pl=SU.players[pos];
+    seats.push({i,pos,stack:pl.stack,bounty:pl.bounty,name:i===0?"Вы":pos,tag:tagOf(pos),
+      state:i===0?"hero":pl.act==="fold"?"folded":(st.active.includes(pos)?"raiser":"wait")});}
+  const bets={};seats.forEach(s=>{const c=st.rows[s.pos].c;if(c>0)bets[s.i]=c;});
+  const h={seats,bets,pot:st.pot,cards:SU.cards,hero:seats[0],board:pre?[]:SU.board,boardSlots:N,noAnte:!pre};
+  drawTable(sTable,h,$("sPot"));
+  const aggr=st.active.filter(p=>["bet","allin"].includes(SU.players[p].act));
+  $("sDesc").textContent=`${STREET_RU[SU.street][0].toUpperCase()+STREET_RU[SU.street].slice(1)} · банк ${fmt(st.pot)}bb · `+
+    (st.toCall>0?`вам колл ${fmt(st.toCall)}bb`:aggr.length?"":"ставок перед вами нет")+
+    (st.active.length?` · в раздаче: ${st.active.join(", ")}`:"");
+  /* таблица игроков */
+  const ae=document.activeElement;const keepFocus=ae&&sPl.contains(ae)&&ae.tagName==="INPUT";
+  if(!keepInputs||!keepFocus)renderPlayers(st);
+  else{sPl.querySelectorAll('input[data-f="amt"]').forEach(inp=>{if(inp!==ae&&SU.players[inp.dataset.pos].act!=="bet")inp.value=fmt(st.rows[inp.dataset.pos].c);});
+    const me=sPl.querySelector(".me-act");if(me)me.textContent="вы решаете"+(st.toCall>0?` · колл ${fmt(st.toCall)}`:"");}
+  analyzeHand(st);
+}
+
+/* анализ */
+function analyzeHand(st){
+  const out=$("sResult"),pre=isPre(),N=STREET_N[SU.street],key=handKey(SU.cards);
+  const startBB=+$("sStart").value||0,buy=+$("sBuy").value||0;
+  const bountyBB=b=>buy>0?b*.5/(buy*.5)*startBB:0;
+  const heroP=SU.players[SU.heroPos];
+  const empty=(t,n)=>{out.innerHTML=`<div style="display:grid;gap:8px"><div class="eyebrow">Результат разбора</div><div class="reco"><span class="act n">${t}</span></div>${n?`<div class="note">${n}</div>`:""}</div><div></div>`;};
+  if(SU.cards.length<2)return empty("Выберите свои карты","Нажмите две карты в колоде под столом.");
+  if(!pre&&SU.board.length<N)return empty(`Добавьте борд: ${SU.board.length} из ${N}`,"Переключите «Борд» над колодой и нажимайте на карты.");
+  const aggr=st.active.filter(p=>["bet","allin"].includes(SU.players[p].act));
+  const callers=st.active.filter(p=>SU.players[p].act==="call");
+  /* таблица для простых префлоп-спотов */
+  let match=null,tableNote="";
+  if(pre){
+    if(!aggr.length&&!callers.length){
+      if(SU.heroPos==="BB"&&!st.waiting.length)tableNote="Все сфолдили до большого блайнда: банк ваш.";
+      else{const behind=st.waiting.map(p=>SU.players[p]);
+        const eff=Math.min(heroP.stack,Math.max(...behind.map(s=>s.stack),0));
+        const stg=stageByEff(eff),type=stg==="late"?"push":"rfi";match=findSpot(stg,type,SU.heroPos);
+        const cov=st.waiting.filter(p=>SU.players[p].stack>heroP.stack);
+        tableNote=`Эффективный стек ${fmt(eff)}bb → ${STAGES[stg].label.toLowerCase()} стадия, ${type==="push"?"пуш/фолд":"открытие"}. `+
+          (cov.length?`Вас покрывают ${cov.join(", ")}: им выгодно коллировать за вашу голову, пограничные руки лучше сбросить.`:"Вы покрываете всех за собой: пограничные руки можно добавлять.");}
+    }else if(aggr.length===1&&!callers.length){
+      const v=aggr[0],vp=SU.players[v];
+      if(vp.act==="bet"&&["BB","SB"].includes(SU.heroPos)){const eff=Math.min(heroP.stack,vp.stack);
+        match=findSpot(eff>=60?"early":"mid","def",SU.heroPos,v);if(!match&&SU.heroPos==="SB")match=findSpot("early","def","SB","BTN");}
+      if(vp.act==="allin"&&["BB","SB"].includes(SU.heroPos))match=findSpot(vp.stack>=17?"mid":"late","callshove",SU.heroPos,v);
+    }
+  }
+  /* эквити */
+  const opps=st.active;let eqBlock="",eq=null,lists=[],infos=[];
+  const hole=SU.cards.map(toNum),board=pre?[]:SU.board.map(toNum);
+  if(opps.length){
+    for(const p of opps){const rg=rangeFor(p);let L=combosFor([...rg.set],[...hole,...board]);
+      const pl=SU.players[p];if(!pre&&SU.hit&&["bet","allin","call","inallin"].includes(pl.act))L=L.filter(v=>hitFilter(v,board));
+      lists.push(L);infos.push({p,rg,n:L.length,pl});}
+    if(lists.some(L=>!L.length))return empty("В диапазоне нет рук",`У ${infos.filter(x=>!x.n).map(x=>x.p).join(", ")} под этот борд не осталось комбинаций. Снимите фильтр попавших рук или смените диапазон.`);
+    eq=equityMulti(hole,board,lists,opps.length>1?2500:3500);
+  }
+  const bar=(lbl,v,col)=>`<div class="meter"><div class="top"><span>${lbl}</span><b>${(v*100).toFixed(1)}%</b></div><div class="track"><div class="fill" style="width:${Math.min(100,v*100)}%;background:${col}"></div></div></div>`;
+  let act="n",actTxt="",advice="",src="";
+  const allinOpps=opps.filter(p=>["allin","inallin"].includes(SU.players[p].act));
+  const coveredHeads=allinOpps.filter(p=>heroP.stack>=SU.players[p].stack);
+  const headsBB=coveredHeads.reduce((a,p)=>a+bountyBB(SU.players[p].bounty),0);
+  const n=opps.length,fair=1/(n+1);
+  if(eq!==null){
+    eqBlock+=bar(`Ваше эквити против ${n>1?n+" соперников":opps[0]}`,eq,"var(--call)");
+    if(n>1)eqBlock+=`<div class="note">Справедливая доля при ${n+1} игроках — ${(fair*100).toFixed(0)}%.</div>`;
+  }
+  if(st.toCall>0&&eq!==null){
+    const call=st.toCall,potAfter=st.pot+call;
+    const reqPlain=call/potAfter,req=call/(potAfter+headsBB);
+    eqBlock+=bar("Нужно без баунти",reqPlain,"#5b6370");
+    if(headsBB>0)eqBlock+=bar("Нужно с баунти",req,"var(--gold)");
+    const heroAllin=call>=heroP.stack-st.heroC;
+    const closing=heroAllin||(!st.waiting.length&&allinOpps.length===n);
+    const margin=closing?.02:(pre?.08:.06);
+    const valueT=.7-.12*(n-1);
+    if(eq>=req+margin){act=(eq>=valueT&&!closing)?"r":"c";actTxt=act==="r"?"Рейз":"Колл";}
+    else if(eq<req-.02){act="f";actTxt="Фолд";}else{act="n";actTxt="На грани";}
+    advice=(headsBB>0?`Вы покрываете ${coveredHeads.join(", ")}: головы ≈${fmt(headsBB)}bb добавлены к банку. `:"")+
+      (allinOpps.length&&!coveredHeads.length?`${allinOpps.join(", ")} покрывает вас: голов на кону нет. `:"")+
+      (closing?"Дальше ставок не будет: считаем чистую цену."
+        :st.waiting.length?`За вами ещё ${st.waiting.join(", ")}: возможен рейз или оверколл, поэтому нужен запас.`
+        :"Впереди ещё улицы со ставками: эквити реализуется не полностью, поэтому нужен запас.");
+    if(match&&key&&pre){const a=match.spot.act(key);act=a;actTxt=lblOf(match.spot)[a];src="по таблице";}
+  }else if(pre&&match&&key){
+    const a=match.spot.act(key);act=a;actTxt=lblOf(match.spot)[a];src="по таблице";
+  }else if(eq!==null){
+    const d=board.length?describe(hole,board):{outs:0};const tx=board.length?texture(board):{wet:false};
+    const valueT=.7-.12*(n-1);
+    if(eq>=valueT){act="r";actTxt=pre?"Рейз (изолейт)":"Ставка на вэлью";advice=pre?"Сильная рука против лимперов: рейз 3bb + 1bb за каждого.":`Ставьте ${tx.wet?"66–75%":"33–50%"} банка.${n>1?" В мультипоте ставьте крупнее и проще.":""}`;}
+    else if(eq>=fair+.1){act="c";actTxt=pre?"Чек / лимп":"Небольшая ставка или чек";advice=pre?"Средняя рука: дешёвый флоп устроит.":tx.wet?"Мокрый борд: чек или ставка 33%.":"Сухой борд: маленькая ставка 25–33%.";}
+    else if(!pre&&d.outs>=8&&n<=2&&eq>=.3){act="r";actTxt="Полублеф";advice=`${d.outs} аутов: ставка 50–66% банка.`;}
+    else{act="f";actTxt="Чек";advice=n>1?"В мультипоте без сильной руки или дро лучше чек.":"Слабая рука против диапазона: чек, на ставку смотрите цену.";}
+    const spr=Math.min(heroP.stack,...opps.map(p=>SU.players[p].stack))/Math.max(st.pot,1);
+    const shortCovered=opps.filter(p=>heroP.stack>=SU.players[p].stack);
+    if(!pre&&shortCovered.length&&spr<1.5&&eq>=fair+.1)advice+=` SPR ≈ ${spr.toFixed(1)}, вы покрываете ${shortCovered.join(", ")}: играйте на стек ради головы.`;
+  }else if(!opps.length&&!match){act="n";actTxt=tableNote?"Банк ваш":"Нет соперников";}
+  /* факты */
+  let facts="";
+  if(!pre){const d=describe(hole,board),tx=texture(board);
+    facts=`<div class="facts"><div><span>Рука</span><b>${d.name}${d.draws.length?" + "+d.draws.join(", "):""}</b></div>
+      <div><span>Ауты</span><b>${board.length<5?(d.outs||"—")+(d.outs?` · ≈${Math.min(100,d.outs*(board.length===3?4:2))}% до ривера`:""):"—"}</b></div>
+      <div><span>Борд</span><b>${tx.text}</b></div></div>`;}
+  const oppList=infos.length?`<div class="facts">${infos.map(x=>`<div><span>${x.p} · ${ACTS[x.pl.act].toLowerCase()}</span><b>${x.rg.name}${!pre&&SU.hit&&["bet","allin","call"].includes(x.pl.act)?" · только попавшие":""} · ${x.n} комбо${["allin","inallin"].includes(x.pl.act)?(heroP.stack>=x.pl.stack?` · голова ≈${fmt(bountyBB(x.pl.bounty))}bb в игре`:" · покрывает вас"):""}</b></div>`).join("")}</div>`:"";
+  const tableLine=match?`<div class="fb-text">${match.exact?"Таблица":"Ближайшая таблица"}: «${match.spot.name}». Диапазон ${match.spot.pct.toFixed(1)}% рук.</div>`:"";
+  const tips=[tableNote,advice].filter(Boolean).join(" ");
+  const gridSpot=match?match.spot:(infos[0]?{act:k=>infos[0].rg.set.has(k)?"c":"f"}:null);
+  out.innerHTML=`<div style="display:grid;gap:12px;min-width:0">
+      <div class="eyebrow">Результат разбора · ${STREET_RU[SU.street]}</div>
+      <div class="reco"><span class="bigline">${SU.cards.map(c=>c[0]+SYM[c[1]]).join("")}:</span><span class="act ${act}">${actTxt||"—"}</span>${src?`<span class="mute">${src}</span>`:""}</div>
+      ${tableLine}${eqBlock}${facts}${oppList}
+      ${tips?`<div class="tip">${tips}</div>`:""}
+      ${eq!==null?`<div class="note">Эквити: Монте-Карло${n===1&&board.length>=4?" / точный перебор":""}, все руки диапазонов с равным весом. Реальные диапазоны после ставок уже и сильнее.</div>`:""}
+    </div>
+    <div style="display:grid;gap:8px;min-width:0">${gridSpot?`<div class="eyebrow">${match?"Таблица":"Диапазон "+infos[0].p}</div><div class="grid small" id="sGrid"></div><div class="legend">${match?legend(match.spot):`<span style="--sw:var(--call)">В диапазоне</span>`}</div>`:""}</div>`;
+  if(gridSpot)drawGrid($("sGrid"),gridSpot,match?key:null);
+}
+preset("shove");
+updateSetup();
+
+/* переключение стадии */
+function setStage(sg){
+  stage=sg;try{localStorage.setItem("bl_stage",sg)}catch(e){}
+  document.querySelectorAll("#stageSel button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.stage===sg));
+  $("brandSub").textContent=STAGES[sg].sub+" · 8-max PKO";
+  document.querySelector(".felt").dataset.stage=STAGES[sg].label;
+  buildModes();buildRanges();buildTheory();applyPreset(sg);deal();
+}
+document.querySelectorAll("#stageSel button").forEach(b=>b.onclick=()=>setStage(b.dataset.stage));
+setStage(stage);
+})();
+</script>
+
+</body></html>
